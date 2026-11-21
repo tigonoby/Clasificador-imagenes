@@ -1,36 +1,51 @@
 # Clasificador de perros y gatos
 
-Este proyecto pone a prueba los modelos del laboratorio de clasificación de imágenes con redes neuronales convolucionales. Tomé el cuaderno del profesor sin cambiarle la lógica, volví a entrenar los 8 modelos, guardé `modeloCNN_AD`, lo cargué de nuevo y lo usé para clasificar 100 fotos que no están en el dataset (50 perros y 50 gatos de Wikimedia Commons). También medí la precisión, la memoria, el uso del procesador y los tiempos de respuesta.
-
-## Qué hay en el repositorio
-
-| Archivo o carpeta | Contenido |
-|---|---|
-| `ImageClassification (1).ipynb` | Cuaderno original del profesor |
-| `Prueba_Modelo_Perros_Gatos.ipynb` | Mi cuaderno de prueba (sirve en Colab o en Docker) |
-| `Prueba_Modelo_Perros_Gatos_ejecutado.ipynb` | El mismo cuaderno ya ejecutado, con todos los resultados y las conclusiones |
-| `Informe_Prueba_Modelo_Perros_Gatos.pdf` | Informe final |
-| `imagenes_prueba/` | Las 100 fotos de prueba; el autor y la licencia de cada una están en `fuentes.csv` |
-| `modelos/` | `modeloCNN_AD` guardado en `.h5` y `.keras` |
-| `resultados/` | Tablas (CSV y JSON) y gráficas que salieron del cuaderno |
-| `produccion/` | Script, servicio web y Dockerfile para usar el modelo fuera del cuaderno |
-| `docker/` | Entorno con TensorFlow 2.20 y GPU para ejecutar el cuaderno |
+Tarea de la Clase 13 de Inteligencia Artificial (redes neuronales convolucionales). Entrené los 8 modelos del laboratorio del profesor con el dataset `cats_vs_dogs`, los comparé, elegí el mejor, lo guardé y lo puse en producción como API y como página web. Después lo validé con 100 fotos que no están en el dataset.
 
 ## Resultado
 
-El modelo guardado acierta el 50 % con las 100 fotos porque responde "gato" en todas. La causa es que en la preparación de las imágenes en escala de grises del cuaderno original se divide dos veces entre 255, y las CNN no alcanzan a aprender con valores tan pequeños. En el cuaderno ejecutado y en el informe está explicado con más detalle.
+En la primera entrega los modelos en escala de grises no aprendían (49 % de validación) porque las imágenes se dividían dos veces entre 255. Con esa línea corregida:
+
+| | Primera entrega | Corregido |
+|---|---|---|
+| Mejor exactitud de validación de una CNN en gris | 49,2 % | 86,2 % (`modeloCNN2`) |
+| Exactitud con las 100 fotos externas | 50 % (siempre decía "gato") | 83 % |
+
+El cuaderno, la API y la página web dan la misma clase en las 100 fotos. La primera entrega quedó guardada en la etiqueta [`entrega-1`](../../tree/entrega-1).
+
+## Contenido
+
+| Archivo o carpeta | Contenido |
+|---|---|
+| `Informe_Clase13_Clasificador_Perros_Gatos.pdf` | Informe final |
+| `Modelo_Corregido_Perros_Gatos.ipynb` | Cuaderno (la lógica del profesor con la corrección marcada) |
+| `Modelo_Corregido_Perros_Gatos_ejecutado.ipynb` | El mismo cuaderno ejecutado, con todas las salidas |
+| `modelos/` | El mejor modelo en `.keras` y `.h5`, y su ficha (`mejor_modelo.json`) |
+| `resultados/corregido/` | Tablas (CSV y JSON) y gráficas del cuaderno y del despliegue |
+| `resultados/primera_entrega/` | Tabla de entrenamiento de la primera entrega, para comparar |
+| `imagenes_prueba/` | Las 100 fotos de prueba; autor y licencia de cada una en `fuentes.csv` |
+| `produccion/` | API, página web con TensorFlow.js y Dockerfile ([instrucciones](produccion/README.md)) |
+| `docker/` | Entorno con TensorFlow 2.20 y GPU para ejecutar el cuaderno |
+| `informe/` | Fuente del informe |
 
 ## Cómo ejecutarlo
 
-En Colab basta con abrir `Prueba_Modelo_Perros_Gatos.ipynb` con GPU y subir `imagenes_prueba.zip` cuando lo pida.
-
-En local, con Docker y una GPU NVIDIA:
+Entrenar (Docker con GPU NVIDIA; ver [docker/README.md](docker/README.md)):
 
 ```bash
 docker build -t tf-lab:2.20 docker/
-bash docker/ejecutar_cuaderno.sh "Prueba_Modelo_Perros_Gatos.ipynb" "Prueba_Modelo_Perros_Gatos_ejecutado.ipynb"
+bash docker/ejecutar_cuaderno.sh "Modelo_Corregido_Perros_Gatos.ipynb" "Modelo_Corregido_Perros_Gatos_ejecutado.ipynb"
 ```
 
-Para usar el modelo como servicio, ver [produccion/README.md](produccion/README.md).
+En Colab se abre `Modelo_Corregido_Perros_Gatos.ipynb` con GPU y se sube la carpeta `imagenes_prueba/` comprimida como `imagenes_prueba.zip` cuando el cuaderno la pida.
+
+Desplegar el clasificador:
+
+```bash
+docker build -f produccion/Dockerfile -t clasificador-perros-gatos .
+docker run -d -p 8000:8000 clasificador-perros-gatos
+```
+
+y abrir <http://localhost:8000/>.
 
 Las fotos de `imagenes_prueba/` son de Wikimedia Commons y conservan sus licencias originales (la mayoría CC BY-SA).

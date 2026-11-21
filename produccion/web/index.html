@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Perro o gato?</title>
+<style>
+  :root {
+    --fondo: #f6f7f9; --panel: #ffffff; --texto: #1d2330; --suave: #5d6677; --borde: #d6dbe3;
+    --acento: #2457c5; --error: #c0392b; --barra: #e9edf3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #14171c; --panel: #1d2128; --texto: #e7eaf0; --suave: #9aa3b2; --borde: #313744;
+      --acento: #7aa2ff; --error: #ff7a6b; --barra: #2a303a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 24px; color: var(--suave); }
+  #zona { display: block; background: var(--panel); border: 2px dashed var(--borde); border-radius: 12px; padding: 40px 16px; text-align: center; cursor: pointer; color: var(--suave); }
+  #zona:hover, #zona.encima { border-color: var(--acento); color: var(--acento); }
+  #zona:focus-within { outline: 3px solid var(--acento); outline-offset: 2px; }
+  #zona strong { display: block; font-size: 1.1rem; color: var(--texto); margin-bottom: 4px; }
+  #estado { margin: 12px 0 0; font-size: .9rem; color: var(--suave); min-height: 1.5em; }
+  #estado.error { color: var(--error); }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-top: 20px; padding: 0; list-style: none; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; }
+  .tarjeta img { width: 100%; height: 150px; object-fit: cover; display: block; background: var(--barra); }
+  .tarjeta .info { padding: 8px 10px 10px; }
+  .clase { font-weight: 700; font-size: 1.15rem; text-transform: capitalize; }
+  .tarjeta.fallo .clase { color: var(--error); text-transform: none; font-size: 1rem; }
+  .detalle { font-size: .85rem; color: var(--suave); overflow-wrap: anywhere; }
+  .barra { height: 6px; background: var(--barra); border-radius: 3px; overflow: hidden; margin: 6px 0; }
+  .barra span { display: block; height: 100%; background: var(--acento); }
+  .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (hover: none) { .solo-escritorio { display: none; } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"
+        integrity="sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre"
+        crossorigin="anonymous"></script>
+<script src="clasificador.js"></script>
+</head>
+<body>
+<main>
+  <h1>¿Perro o gato?</h1>
+  <p class="sub">Elige una o varias fotos y el modelo te dice si es un perro o un gato. Todo se procesa en tu navegador: las fotos no se envían a ningún servidor.</p>
+
+  <label id="zona" for="archivos">
+    <strong>Elegir fotos</strong>
+    <span class="solo-escritorio">o arrástralas aquí</span>
+    <input type="file" id="archivos" class="oculto" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" multiple>
+  </label>
+  <p id="estado" role="status" aria-live="polite">Preparando el modelo…</p>
+
+  <ul class="rejilla" id="resultados" aria-live="polite"></ul>
+</main>
+
+<script>
+(function () {
+  const C = window.ClasificadorPerrosGatos;
+  const estado = document.getElementById('estado');
+  const resultados = document.getElementById('resultados');
+  const zona = document.getElementById('zona');
+  const entrada = document.getElementById('archivos');
+  let modelo = null;
+  const pendientes = [];
+
+  function mostrarEstado(texto, esError) {
+    estado.textContent = texto;
+    estado.classList.toggle('error', !!esError);
+  }
+
+  function tarjeta(archivo) {
+    const li = document.createElement('li');
+    li.className = 'tarjeta';
+    const img = document.createElement('img');
+    img.decoding = 'async';
+    img.alt = '';
+    const url = URL.createObjectURL(archivo);
+    img.onload = img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+    const info = document.createElement('div');
+    info.className = 'info';
+    const clase = document.createElement('div');
+    clase.className = 'clase';
+    clase.textContent = 'Analizando…';
+    const detalle = document.createElement('div');
+    detalle.className = 'detalle';
+    detalle.textContent = archivo.name;
+    info.append(clase, detalle);
+    li.append(img, info);
+    resultados.prepend(li);
+    return { li, img, info, clase, detalle };
+  }
+
+  async function procesar(archivo) {
+    const t = tarjeta(archivo);
+    try {
+      const r = await C.clasificar(modelo, archivo);
+      const porcentaje = Math.round(r.confianza * 100);
+      t.clase.textContent = r.clase;
+      t.img.alt = 'Foto clasificada como ' + r.clase;
+      const barra = document.createElement('div');
+      barra.className = 'barra';
+      barra.setAttribute('aria-hidden', 'true');
+      const relleno = document.createElement('span');
+      relleno.style.width = porcentaje + '%';
+      barra.append(relleno);
+      const confianza = document.createElement('div');
+      confianza.className = 'detalle';
+      confianza.textContent = porcentaje + ' % de confianza';
+      t.info.insertBefore(barra, t.detalle);
+      t.info.insertBefore(confianza, t.detalle);
+    } catch (e) {
+      t.li.classList.add('fallo');
+      t.clase.textContent = 'No se pudo leer esta foto';
+    }
+  }
+
+  async function recibir(lista) {
+    const archivos = [...lista].filter((a) => a.type.startsWith('image/') || a.type === '');
+    if (!archivos.length) return;
+    if (!modelo) {
+      pendientes.push(...archivos);
+      mostrarEstado('El modelo todavía se está preparando; tus fotos se analizarán en un momento.');
+      return;
+    }
+    for (const archivo of archivos) await procesar(archivo);
+  }
+
+  entrada.addEventListener('change', () => { recibir(entrada.files); entrada.value = ''; });
+  zona.addEventListener('dragover', (e) => { e.preventDefault(); zona.classList.add('encima'); });
+  zona.addEventListener('dragleave', () => zona.classList.remove('encima'));
+  zona.addEventListener('drop', (e) => { e.preventDefault(); zona.classList.remove('encima'); recibir(e.dataTransfer.files); });
+
+  async function iniciar() {
+    if (!window.tf || !C) {
+      mostrarEstado('No se pudo cargar TensorFlow.js. Revisa tu conexión y recarga la página.', true);
+      return;
+    }
+    try {
+      modelo = await C.cargarModelo('modelo_tfjs/model.json');
+      mostrarEstado('Listo. Elige una foto para empezar.');
+      const cola = pendientes.splice(0);
+      for (const archivo of cola) await procesar(archivo);
+    } catch (e) {
+      mostrarEstado('No se pudo cargar el modelo. Recarga la página para intentarlo de nuevo.', true);
+    }
+  }
+  iniciar();
+})();
+</script>
+</body>
+</html>

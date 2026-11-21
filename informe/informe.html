@@ -2,248 +2,503 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Prueba del modelo de perros y gatos</title>
+<title>Clasificador de perros y gatos: modelo corregido y despliegue</title>
 <style>
-  @page { size: Letter; margin: 2.2cm 2.2cm 2cm 2.2cm; @bottom-right { content: counter(page); } }
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #111; }
-  h1 { font-size: 26pt; margin: 0 0 2px 0; }
-  .sub { color: #777; font-size: 11pt; margin-bottom: 14px; }
-  h2 { font-size: 15pt; margin: 22px 0 6px 0; page-break-after: avoid; }
-  h3 { font-size: 11.5pt; margin: 14px 0 4px 0; page-break-after: avoid; }
-  p { margin: 6px 0; }
-  table { border-collapse: collapse; margin: 8px 0 12px 0; font-size: 9.5pt; page-break-inside: avoid; }
-  th { background: #e9e9ee; text-align: left; font-weight: bold; padding: 6px 10px; border: 1px solid #d6d6dc; }
-  td { padding: 5px 10px; border: 1px solid #e1e1e6; }
+  @page { size: A4; margin: 18mm;
+          @bottom-right { content: counter(page); font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; color: #666; } }
+  @page :first { @bottom-right { content: none; } }
+  html, body { background: #fff; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.3pt; line-height: 1.42; color: #111; margin: 0; }
+  h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 10px 0; font-weight: bold; }
+  h2 { font-size: 14pt; margin: 20px 0 6px 0; page-break-after: avoid; break-after: avoid; border-bottom: 1px solid #bbb; padding-bottom: 2px; }
+  h2.parte { font-size: 15.5pt; border-bottom: 2px solid #333; margin-top: 0; }
+  h3 { font-size: 11pt; margin: 13px 0 4px 0; page-break-after: avoid; break-after: avoid; }
+  p { margin: 5px 0; }
+  ul { margin: 4px 0 8px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  table { border-collapse: collapse; margin: 7px 0 11px 0; font-size: 9pt; break-inside: avoid; page-break-inside: avoid; width: 100%; }
+  table.auto { width: auto; }
+  th { background: #ececec; text-align: left; font-weight: bold; padding: 4px 7px; border: 1px solid #c8c8c8; vertical-align: bottom; }
+  td { padding: 3.5px 7px; border: 1px solid #d4d4d4; vertical-align: top; }
   td.n, th.n { text-align: right; }
-  figure { margin: 10px 0 14px 0; page-break-inside: avoid; }
-  figure img { width: 100%; }
-  figcaption { font-size: 9.5pt; margin-top: 4px; }
-  figcaption b { font-weight: bold; }
-  code, pre { font-family: "Courier New", monospace; font-size: 8.3pt; }
-  pre { white-space: pre-wrap; margin: 4px 0 10px 0; }
-  .small { font-size: 9pt; }
-  .pb { page-break-before: always; }
+  td.n { white-space: nowrap; }
+  tr.destacado td { font-weight: bold; }
+  table.chica { font-size: 8.4pt; }
+  table.chica th, table.chica td { padding: 3px 5px; }
+  .tcap { font-size: 8.8pt; color: #333; margin: -6px 0 10px 0; }
+  figure { margin: 9px 0 13px 0; break-inside: avoid; page-break-inside: avoid; }
+  figure img { width: 100%; display: block; }
+  figcaption { font-size: 9pt; margin-top: 4px; color: #222; }
+  code, pre { font-family: "Courier New", Courier, monospace; font-size: 8.4pt; }
+  pre { white-space: pre-wrap; margin: 4px 0 10px 0; padding: 6px 8px; border: 1px solid #d4d4d4; background: #f7f7f7; break-inside: avoid; page-break-inside: avoid; }
+  .small { font-size: 8.8pt; }
+  .pb { break-before: page; page-break-before: always; }
+  .bloque { break-inside: avoid; page-break-inside: avoid; }
+  table.parte-libre { break-inside: auto; page-break-inside: auto; }
+  table.parte-libre tr { break-inside: avoid; page-break-inside: avoid; }
+  p.intro { break-after: avoid; page-break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  .nw { white-space: nowrap; }
+  figure.flotante { float: right; width: 44%; margin: 4px 0 8px 16px; }
+  h2 { clear: both; }
+
+  /* Portada */
+  .portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; page-break-after: always; }
+  .portada .arriba { margin-top: 40mm; }
+  .portada .linea { border-top: 2px solid #333; width: 60mm; margin: 14px 0 18px 0; }
+  .portada .sub { font-size: 12pt; color: #333; }
+  .portada .datos { font-size: 11pt; line-height: 1.7; }
+
+  /* Diagrama */
+  .diagrama { margin: 8px 0 4px 0; break-inside: avoid; page-break-inside: avoid; }
+  .diagrama svg { width: 100%; height: auto; display: block; }
 </style>
 </head>
 <body>
 
-<h1>Prueba del modelo de perros y gatos</h1>
-<div class="sub">Laboratorio: Clasificación de imágenes con redes neuronales convolucionales</div>
+<!-- ============ PORTADA ============ -->
+<div class="portada">
+  <div class="arriba">
+    <h1>Clasificación de imágenes con redes neuronales convolucionales: modelo corregido y despliegue</h1>
+    <div class="linea"></div>
+    <div class="sub">Informe de la tarea de la clase 13</div>
+  </div>
+  <div class="datos">
+    <b>Santiago Gómez Cano</b><br>
+    Inteligencia Artificial – Clase 13<br>
+    Docente: John Byron Buitrago<br>
+    Facultad de Ingeniería, Universidad Salazar y Herrera<br>
+    Noviembre de 2026
+  </div>
+</div>
 
-<p>En este trabajo puse a prueba los modelos del cuaderno del profesor (<i>ImageClassification</i>). No cambié su código: lo copié en un cuaderno nuevo, volví a entrenar los 8 modelos y les medí las capas, las pérdidas y cuánto tardan en entrenar y en clasificar. Después guardé el modelo que el profesor eligió guardar (<i>modeloCNN_AD</i>), lo cargué de nuevo y lo usé para clasificar 100 fotos que no están en el dataset: 50 perros y 50 gatos. Al final medí qué tan bien acierta y cuántos recursos gasta.</p>
+<!-- ============ INTRODUCCIÓN ============ -->
+<h2>Introducción</h2>
+<p><b>Qué se pidió.</b> La tarea de la diapositiva 43 pide un informe de los modelos del cuaderno de clase: sus capas, una comparación entre ellos, las pérdidas, el tiempo de entrenamiento y el tiempo de clasificación. Después hay que guardar el modelo, cargarlo de nuevo y clasificar 100 imágenes que no estén en el dataset, con un informe de precisión (la reporto como exactitud y, por clase, precisión y sensibilidad) y de recursos (memoria, procesamiento y latencias). El profesor pidió además explicar y comparar las redes densas con las convolucionales, desplegar la CNN y validarla con las mismas 100 imágenes.</p>
+<p><b>Qué hice.</b> En la primera entrega encontré un error en la preparación de las imágenes en escala de grises que dejaba a las CNN sin aprender. Lo corregí con un solo cambio, volví a entrenar los 8 modelos y medí capas, pérdidas y tiempos. Elegí el mejor modelo con una validación común antes de ver las 100 fotos: ganó <i>modeloCNN2</i>. Lo guardé, lo cargué y lo desplegué de dos formas: una API con FastAPI dentro de Docker y una página web que clasifica en el navegador con TensorFlow.js. Con las 100 fotos acertó el 83&nbsp;% en el cuaderno, en la API y en el navegador, con la misma clase en las 100.</p>
 
-<h2>1. Datos y equipo</h2>
-<p>Los modelos se entrenan con el dataset <i>cats_vs_dogs</i> de TensorFlow Datasets. Cada imagen trae su etiqueta: 0 es gato y 1 es perro. Las clases están casi parejas, así que acertar el 50 % equivale a adivinar.</p>
-<table>
-<tr><th>Característica</th><th>Valor</th></tr>
-<tr><td>Imágenes del dataset</td><td>23.262</td></tr>
-<tr><td>Perros / gatos</td><td>11.604 / 11.658</td></tr>
-<tr><td>Tamaño de entrada de los modelos</td><td>100 × 100 (color o escala de grises)</td></tr>
-<tr><td>Imágenes de prueba externas</td><td>100 (50 perros y 50 gatos, Wikimedia Commons)</td></tr>
-</table>
-<p>Ejecuté el cuaderno completo en mi computador, dentro de un contenedor Docker con la misma versión de TensorFlow que usa el Colab del profesor.</p>
-<table>
+<!-- ============ PARTE 1 ============ -->
+<h2 class="parte" style="margin-top:26px">PARTE 1 – Redes neuronales</h2>
+
+<h2>1. Computación paralela: CPU contra GPU</h2>
+<p>Trabajé en un portátil, dentro de un contenedor Docker con TensorFlow 2.20. Todo el cuaderno, con los 8 entrenamientos, tarda cerca de una hora.</p>
+<table class="auto">
 <tr><th>Componente</th><th>Detalle</th></tr>
-<tr><td>TensorFlow</td><td>2.20.0 (imagen <code>tensorflow/tensorflow:2.20.0-gpu-jupyter</code>)</td></tr>
-<tr><td>GPU</td><td>NVIDIA GeForce RTX 4070 Laptop, 8 GB</td></tr>
-<tr><td>CPU</td><td>16 núcleos lógicos</td></tr>
-<tr><td>RAM disponible para el contenedor</td><td>11,5 GB</td></tr>
+<tr><td>TensorFlow / Keras</td><td>2.20.0 / 3.11.2 (Python 3.11, en Docker)</td></tr>
+<tr><td>GPU</td><td>NVIDIA GeForce GTX 1650, 4 GB (Windows le deja 2,2 GB libres a TensorFlow)</td></tr>
+<tr><td>CPU</td><td>Intel Core i5-10300H, 4 núcleos y 8 hilos</td></tr>
+<tr><td>RAM</td><td>32 GB en el equipo, 15,5 GB asignados a Docker</td></tr>
 </table>
-<p>Las 100 fotos externas las saqué de las categorías de imágenes de calidad de perros y gatos de Wikimedia Commons. Revisé una por una para dejar solo fotos reales con un perro o un gato como protagonista: sin dibujos, sin estatuas y sin los dos animales juntos. Las guardé en <code>imagenes_prueba/perros</code> y <code>imagenes_prueba/gatos</code>, y el autor y la licencia de cada una quedaron en <code>fuentes.csv</code>.</p>
+<p>La diapositiva 21 compara la CPU y la GPU multiplicando dos matrices de 12.000 × 12.000. En mi equipo la CPU tardó 22,15 s. En la GPU la multiplicación falló por falta de memoria: cada matriz ocupa 549 MB, la tarjeta tiene 4 GB pero a TensorFlow solo le quedan 2,2 GB libres, y no alcanzó a reservar el espacio para el resultado. El cuaderno no se detiene; atrapa el error e informa que no pudo usar la GPU.</p>
+<p>Para tener una comparación válida repetí la prueba con matrices de 8.000 × 8.000 y una pasada de calentamiento en cada dispositivo. Sin calentamiento, el primer cálculo en la GPU incluye el arranque y se ve más lento de lo que es.</p>
+<table class="auto">
+<tr><th>Prueba</th><th class="n">CPU</th><th class="n">GPU</th><th class="n">GPU más rápida</th></tr>
+<tr><td>N = 12.000, celda del profesor</td><td class="n">22,15 s</td><td class="n">sin memoria</td><td class="n">–</td></tr>
+<tr><td>N = 8.000, con calentamiento</td><td class="n">5,60 s</td><td class="n">0,93 s</td><td class="n">6,0&nbsp;veces</td></tr>
+</table>
+<p>La GPU gana porque tiene cientos de núcleos simples que hacen muchas multiplicaciones a la vez, y una multiplicación de matrices se puede repartir así. Entrenar una red neuronal es, casi todo, multiplicar matrices. Por eso entrené en la GPU. En la sección 10 muestro que con una sola foto la ventaja desaparece: hay tan poco cálculo que la GPU no alcanza a sacar ventaja.</p>
 
-<h2>2. Los modelos y sus capas</h2>
-<p>El cuaderno tiene tres grupos de modelos. Los dos primeros reciben la imagen a color. Los otros tres la reciben en escala de grises. Los últimos tres son los mismos de escala de grises, pero se entrenan con aumento de datos: en cada época las imágenes se giran, se mueven, se inclinan, se acercan y se voltean al azar. Todos terminan en una neurona con activación <i>sigmoid</i>, que da un número entre 0 y 1: cerca de 0 es gato y cerca de 1 es perro.</p>
-<table>
-<tr><th>Modelo</th><th>Entrada</th><th>Capas</th><th class="n">Parámetros</th></tr>
-<tr><td>modelo_denso</td><td>Color</td><td>Flatten → Dense(128) → Dense(1)</td><td class="n">3.840.257</td></tr>
-<tr><td>modelo_cnn</td><td>Color</td><td>Conv(32) → Pool → Conv(64) → Pool → Flatten → Dense(128) → Dense(1)</td><td class="n">4.353.217</td></tr>
-<tr><td>modeloDenso</td><td>Gris</td><td>Flatten → Dense(150) → Dense(150) → Dense(1)</td><td class="n">1.522.951</td></tr>
-<tr><td>modeloCNN</td><td>Gris</td><td>Conv(32) → Pool → Conv(64) → Pool → Conv(128) → Pool → Flatten → Dense(100) → Dense(1)</td><td class="n">1.372.873</td></tr>
-<tr><td>modeloCNN2</td><td>Gris</td><td>Igual a modeloCNN + Dropout(0.5) antes de Flatten</td><td class="n">1.372.873</td></tr>
-<tr><td>modeloDenso_AD</td><td>Gris + aumento</td><td>Igual a modeloDenso</td><td class="n">1.522.951</td></tr>
-<tr><td>modeloCNN_AD</td><td>Gris + aumento</td><td>Igual a modeloCNN</td><td class="n">1.372.873</td></tr>
-<tr><td>modeloCNN2_AD</td><td>Gris + aumento</td><td>Igual a modeloCNN2, pero con Dense(250)</td><td class="n">3.293.173</td></tr>
+<h2>2. Datos y preparación</h2>
+<p>Los modelos se entrenan con el dataset <i>cats_vs_dogs</i> de TensorFlow Datasets: 23.262 imágenes, 11.604 perros y 11.658 gatos. La etiqueta 0 es gato y la 1 es perro. Las clases están casi parejas, así que acertar el 50&nbsp;% equivale a adivinar.</p>
+<p>El cuaderno prepara las imágenes de dos formas:</p>
+<ul>
+<li><b>Para los dos modelos a color</b> (sección 1.3 del cuaderno): redimensiona a 100 × 100 y divide entre 255. El resultado se llama <code>train_ds_norm</code>.</li>
+<li><b>Para los seis modelos en escala de grises</b> (sección 1.6): pasa a gris, redimensiona a 100 × 100 y divide entre 255. El resultado se convierte en los arreglos <code>X</code> y <code>y</code>.</li>
+</ul>
+
+<h3>El error de la primera entrega</h3>
+<p>En el cuaderno original, la preparación en gris se aplicaba sobre <code>train_ds_norm</code>, que ya venía dividido entre 255. Así cada píxel quedaba dividido dos veces y los valores iban de 0 a 0,0039 en lugar de 0 a 1. Con entradas tan pequeñas la imagen casi no mueve la salida de la red, y las cuatro CNN en gris se quedaron entre 49,1 y 49,2&nbsp;% de exactitud en validación. El modelo que guardaba el cuaderno, <i>modeloCNN_AD</i>, le daba 0,4983 de probabilidad de perro a todas las fotos, así que respondía "gato" siempre y acertaba el 50&nbsp;%.</p>
+<p>Las diapositivas 36 y 37 de la clase muestran <i>modeloCNN</i> cerca del 81&nbsp;% y <i>modeloCNN2</i> entre 84 y 86&nbsp;% de validación. Eso confirmaba que las redes sí podían aprender y que el problema estaba en la preparación.</p>
+
+<h3>La corrección</h3>
+<p>Hice un solo cambio en la lógica del profesor: la preparación en gris se aplica sobre <code>train_ds</code>, las imágenes originales de 0 a 255. La función <code>preprocess</code> queda igual. Ahora se divide una sola vez y los píxeles van de 0 a 1, con un promedio de 0,4562.</p>
+<table class="chica">
+<tr><th>Modelo</th><th class="n">Exactitud val. con error</th><th class="n">Exactitud val. corregido</th><th class="n">Pérdida final con error</th><th class="n">Pérdida final corregido</th><th class="n">Exactitud entren. con error</th><th class="n">Exactitud entren. corregido</th></tr>
+<tr><td>modelo_denso (color)</td><td class="n">–</td><td class="n">–</td><td class="n">0,6453</td><td class="n">0,6504</td><td class="n">0,6272</td><td class="n">0,6189</td></tr>
+<tr><td>modelo_cnn (color)</td><td class="n">–</td><td class="n">–</td><td class="n">0,1761</td><td class="n">0,1859</td><td class="n">0,9304</td><td class="n">0,9238</td></tr>
+<tr><td>modeloDenso</td><td class="n">0,6206</td><td class="n">0,6129</td><td class="n">0,6362</td><td class="n">0,6594</td><td class="n">0,6343</td><td class="n">0,6049</td></tr>
+<tr class="destacado"><td>modeloCNN</td><td class="n">0,4914</td><td class="n">0,8496</td><td class="n">0,6932</td><td class="n">0,0190</td><td class="n">0,5029</td><td class="n">0,9943</td></tr>
+<tr class="destacado"><td>modeloCNN2</td><td class="n">0,4914</td><td class="n">0,8619</td><td class="n">0,6931</td><td class="n">0,1044</td><td class="n">0,5029</td><td class="n">0,9614</td></tr>
+<tr><td>modeloDenso_AD</td><td class="n">0,6005</td><td class="n">0,5239</td><td class="n">0,6687</td><td class="n">0,6896</td><td class="n">0,5848</td><td class="n">0,5159</td></tr>
+<tr class="destacado"><td>modeloCNN_AD</td><td class="n">0,4921</td><td class="n">0,8551</td><td class="n">0,6932</td><td class="n">0,4073</td><td class="n">0,5028</td><td class="n">0,8126</td></tr>
+<tr class="destacado"><td>modeloCNN2_AD</td><td class="n">0,4921</td><td class="n">0,8097</td><td class="n">0,6932</td><td class="n">0,4520</td><td class="n">0,5014</td><td class="n">0,7886</td></tr>
+<tr><td><i>Rango de píxeles en gris</i></td><td class="n" colspan="3">0 a 0,0039</td><td class="n" colspan="3">0 a 1 (promedio 0,4562)</td></tr>
 </table>
-<p>Qué hace cada capa, en pocas palabras:</p>
+<p class="tcap">Los dos modelos a color no usan la preparación en gris y no tienen validación. Sirven de control: quedaron casi iguales en las dos ejecuciones.</p>
+<p>Las cuatro CNN en gris pasaron de adivinar (49&nbsp;%) a acertar entre 81 y 86&nbsp;% en validación. Una pérdida de 0,6931 es justo la de un modelo que responde siempre 0,5; con el error, las CNN no se movían de ahí. Las redes densas en gris no mejoraron: su límite no era la escala de los datos, sino el tipo de red.</p>
+
+<figure style="width:88%; margin-left:auto; margin-right:auto">
+<img src="img/lo_que_ve_el_modelo.jpg" alt="Foto original y la misma foto preparada en gris de 100 por 100">
+<figcaption><b>Figura 1.</b> Con la corrección, la foto llega al modelo con todo su contraste: en esta imagen los píxeles van de 0 a 0,979, y la vista en escala real (derecha) se ve igual a la automática (centro). En la primera entrega la vista de la derecha salía completamente negra.</figcaption>
+</figure>
+
+<h2>3. Los 8 modelos y sus capas</h2>
+<p>El cuaderno tiene tres grupos. Los dos primeros modelos reciben la imagen a color (100 × 100 × 3). Los tres siguientes la reciben en gris (100 × 100 × 1). Los últimos tres son los mismos en gris, pero entrenados con aumento de datos (<i>_AD</i>). Todos terminan en una neurona con activación sigmoide.</p>
 <table>
-<tr><th>Capa</th><th>Qué hace</th></tr>
-<tr><td>Conv2D</td><td>Pasa filtros pequeños de 3 × 3 por la imagen para encontrar bordes, texturas y formas. Cada filtro produce un mapa nuevo.</td></tr>
-<tr><td>MaxPooling2D</td><td>Reduce el mapa a la mitad: de cada cuadro de 2 × 2 se queda con el valor más alto.</td></tr>
-<tr><td>Dropout</td><td>Mientras entrena, apaga al azar la mitad de los valores para que el modelo no memorice.</td></tr>
-<tr><td>Flatten</td><td>Convierte la imagen o los mapas en una sola fila larga de números.</td></tr>
-<tr><td>Dense</td><td>Conecta cada número de entrada con cada neurona. Es donde se toma la decisión final.</td></tr>
+<tr><th>Modelo</th><th>Entrada</th><th>Capas</th><th class="n">Parámetros</th><th class="n">En la primera Dense</th></tr>
+<tr><td>modelo_denso</td><td>Color</td><td>Flatten → Dense(128) → Dense(1)</td><td class="n">3.840.257</td><td class="n">3.840.128</td></tr>
+<tr><td>modelo_cnn</td><td>Color</td><td>Conv(32) → Pool → Conv(64) → Pool → Flatten → Dense(128) → Dense(1)</td><td class="n">4.353.217</td><td class="n">4.333.696</td></tr>
+<tr><td>modeloDenso</td><td>Gris</td><td>Flatten → Dense(150) → Dense(150) → Dense(1)</td><td class="n">1.522.951</td><td class="n">1.500.150</td></tr>
+<tr><td>modeloCNN</td><td>Gris</td><td>Conv(32) → Pool → Conv(64) → Pool → Conv(128) → Pool → Flatten → Dense(100) → Dense(1)</td><td class="n">1.372.873</td><td class="n">1.280.100</td></tr>
+<tr><td>modeloCNN2</td><td>Gris</td><td>Igual a modeloCNN, con Dropout(0,5) antes de Flatten</td><td class="n">1.372.873</td><td class="n">1.280.100</td></tr>
+<tr><td>modeloDenso_AD</td><td>Gris + aumento</td><td>Igual a modeloDenso</td><td class="n">1.522.951</td><td class="n">1.500.150</td></tr>
+<tr><td>modeloCNN_AD</td><td>Gris + aumento</td><td>Igual a modeloCNN</td><td class="n">1.372.873</td><td class="n">1.280.100</td></tr>
+<tr><td>modeloCNN2_AD</td><td>Gris + aumento</td><td>Igual a modeloCNN2, pero con Dense(250)</td><td class="n">3.293.173</td><td class="n">3.200.250</td></tr>
 </table>
-<p>Así va cambiando el tamaño de los datos dentro de <i>modeloCNN_AD</i>, el modelo que se guarda y se prueba:</p>
-<table>
+
+<h3>Qué hace cada capa</h3>
+<table class="parte-libre">
+<tr><th style="width:22%">Capa</th><th>Qué hace</th></tr>
+<tr><td>Conv2D</td><td>Pasa filtros de 3 × 3 por toda la imagen. Cada filtro aprende a detectar un patrón (un borde, una textura, una oreja) y produce un mapa de dónde aparece. Los filtros de la primera capa ven bordes; los de capas más profundas combinan esos bordes en formas. Usan activación ReLU, que deja pasar los valores positivos y pone en cero los negativos.</td></tr>
+<tr><td>MaxPooling2D</td><td>Reduce cada mapa a la mitad: de cada cuadro de 2 × 2 se queda con el valor más alto. Conserva si el patrón apareció y descarta su posición exacta. No tiene parámetros.</td></tr>
+<tr><td>Dropout(0,5)</td><td>Solo durante el entrenamiento, apaga al azar la mitad de los valores en cada paso. La red no puede depender de unas pocas neuronas y le cuesta más memorizar. Al clasificar no apaga nada.</td></tr>
+<tr><td>Flatten</td><td>Convierte la imagen o los mapas en una sola fila de números para pasarlos a las capas densas. No tiene parámetros.</td></tr>
+<tr><td>Dense</td><td>Conecta cada valor de entrada con cada neurona, con un peso propio por conexión. Es la parte que toma la decisión.</td></tr>
+<tr><td>Dense(1) sigmoide</td><td>Da un número entre 0 y 1: la probabilidad de que sea perro. Si es 0,5 o más, la respuesta es "perro"; si no, "gato".</td></tr>
+</table>
+
+<h3>Por qué una CNN supera a una red densa con imágenes</h3>
+<ul>
+<li>Pesos compartidos: una red densa aprende un peso distinto para cada píxel en cada neurona. Una capa Conv2D usa el mismo filtro pequeño en todas las posiciones. La primera convolución de <i>modeloCNN</i> tiene 320 parámetros; la primera capa de <i>modeloDenso</i>, 1.500.150.</li>
+<li>El mismo detector en toda la imagen: para la red densa, una oreja en la esquina y la misma oreja en el centro son entradas distintas que tiene que aprender por separado. La convolución detecta el patrón donde esté, y el pooling tolera que se mueva un poco.</li>
+<li>Estructura de la imagen: Flatten al inicio destruye la relación entre píxeles vecinos. La CNN la usa: cada filtro mira un vecindario de 3 × 3.</li>
+<li>Dónde están los parámetros: las tres convoluciones de <i>modeloCNN</i> suman solo 92.672 parámetros. Casi todo está en la primera Dense después de Flatten: 1.280.100 de 1.372.873 (93,2&nbsp;%). En <i>modelo_cnn</i>, con solo dos poolings, Flatten deja 33.856 valores y esa Dense se lleva el 99,6&nbsp;%. Por eso más convoluciones y poolings pueden <i>reducir</i> el total de parámetros.</li>
+</ul>
+<p>En los resultados se ve claro: las CNN en gris llegan a <span class="nw">81–86&nbsp;%</span> de validación y las densas en gris a <span class="nw">52–61&nbsp;%</span>.</p>
+
+<div class="bloque">
+<p>Así cambia la forma de los datos dentro de <i>modeloCNN2</i>, el modelo que llevé a producción:</p>
+<table class="auto">
 <tr><th>Capa</th><th>Forma de salida</th><th class="n">Parámetros</th></tr>
-<tr><td>Conv2D 32 filtros</td><td>98 × 98 × 32</td><td class="n">320</td></tr>
-<tr><td>MaxPooling2D</td><td>49 × 49 × 32</td><td class="n">0</td></tr>
-<tr><td>Conv2D 64 filtros</td><td>47 × 47 × 64</td><td class="n">18.496</td></tr>
-<tr><td>MaxPooling2D</td><td>23 × 23 × 64</td><td class="n">0</td></tr>
-<tr><td>Conv2D 128 filtros</td><td>21 × 21 × 128</td><td class="n">73.856</td></tr>
-<tr><td>MaxPooling2D</td><td>10 × 10 × 128</td><td class="n">0</td></tr>
+<tr><td>Entrada (gris)</td><td>100 × 100 × 1</td><td class="n">–</td></tr>
+<tr><td>Conv2D, 32 filtros 3 × 3</td><td>98 × 98 × 32</td><td class="n">320</td></tr>
+<tr><td>MaxPooling2D 2 × 2</td><td>49 × 49 × 32</td><td class="n">0</td></tr>
+<tr><td>Conv2D, 64 filtros 3 × 3</td><td>47 × 47 × 64</td><td class="n">18.496</td></tr>
+<tr><td>MaxPooling2D 2 × 2</td><td>23 × 23 × 64</td><td class="n">0</td></tr>
+<tr><td>Conv2D, 128 filtros 3 × 3</td><td>21 × 21 × 128</td><td class="n">73.856</td></tr>
+<tr><td>MaxPooling2D 2 × 2</td><td>10 × 10 × 128</td><td class="n">0</td></tr>
+<tr><td>Dropout 0,5</td><td>10 × 10 × 128</td><td class="n">0</td></tr>
 <tr><td>Flatten</td><td>12.800</td><td class="n">0</td></tr>
-<tr><td>Dense 100</td><td>100</td><td class="n">1.280.100</td></tr>
-<tr><td>Dense 1 (sigmoid)</td><td>1</td><td class="n">101</td></tr>
+<tr><td>Dense 100, ReLU</td><td>100</td><td class="n">1.280.100</td></tr>
+<tr><td>Dense 1, sigmoide</td><td>1</td><td class="n">101</td></tr>
 <tr><td><b>Total</b></td><td></td><td class="n"><b>1.372.873</b></td></tr>
 </table>
-<p>Casi todos los parámetros (93 %) están en la capa Dense de 100 neuronas. En los modelos densos pasa lo mismo, pero más fuerte: <i>modelo_denso</i> conecta los 30.000 valores de la imagen a color con 128 neuronas, y solo ahí se van 3,8 millones de parámetros.</p>
+</div>
 
-<h2>3. Entrenamiento: pérdidas y tiempos</h2>
-<p>Entrené cada modelo con la misma configuración del cuaderno: igual número de épocas, igual tamaño de lote y la misma forma de validar. La pérdida es <i>binary crossentropy</i>. Un modelo que no aprende nada y siempre responde 0,5 queda en 0,6931.</p>
-<table>
-<tr><th>Modelo</th><th class="n">Épocas</th><th class="n">Lote</th><th class="n">Pérdida inicial</th><th class="n">Pérdida final</th><th class="n">Exactitud entren.</th><th class="n">Exactitud val.</th><th class="n">Tiempo total</th><th class="n">s / época</th></tr>
-<tr><td>modelo_denso</td><td class="n">5</td><td class="n">32</td><td class="n">1,7061</td><td class="n">0,6453</td><td class="n">0,6272</td><td class="n"></td><td class="n">37,0 s</td><td class="n">7,4</td></tr>
-<tr><td>modelo_cnn</td><td class="n">5</td><td class="n">32</td><td class="n">0,5736</td><td class="n">0,1761</td><td class="n">0,9304</td><td class="n"></td><td class="n">54,0 s</td><td class="n">10,8</td></tr>
-<tr><td>modeloDenso</td><td class="n">10</td><td class="n">32</td><td class="n">0,6876</td><td class="n">0,6362</td><td class="n">0,6343</td><td class="n">0,6206</td><td class="n">62,9 s</td><td class="n">6,3</td></tr>
-<tr><td>modeloCNN</td><td class="n">20</td><td class="n">128</td><td class="n">0,6932</td><td class="n">0,6932</td><td class="n">0,5029</td><td class="n">0,4914</td><td class="n">112,0 s</td><td class="n">5,6</td></tr>
-<tr><td>modeloCNN2</td><td class="n">20</td><td class="n">128</td><td class="n">0,6933</td><td class="n">0,6931</td><td class="n">0,5029</td><td class="n">0,4914</td><td class="n">109,5 s</td><td class="n">5,5</td></tr>
-<tr><td>modeloDenso_AD</td><td class="n">50</td><td class="n">32</td><td class="n">0,6928</td><td class="n">0,6687</td><td class="n">0,5848</td><td class="n">0,6005</td><td class="n">824,9 s</td><td class="n">16,5</td></tr>
-<tr><td>modeloCNN_AD</td><td class="n">50</td><td class="n">32</td><td class="n">0,6932</td><td class="n">0,6932</td><td class="n">0,5028</td><td class="n">0,4921</td><td class="n">770,1 s</td><td class="n">15,4</td></tr>
-<tr><td>modeloCNN2_AD</td><td class="n">50</td><td class="n">32</td><td class="n">0,6933</td><td class="n">0,6932</td><td class="n">0,5014</td><td class="n">0,4921</td><td class="n">779,4 s</td><td class="n">15,6</td></tr>
+<h3>Aumento de datos</h3>
+<p>Los modelos <i>_AD</i> casi nunca ven la misma imagen dos veces: en cada época cada foto se gira hasta 30°, se desplaza hasta un 20&nbsp;% en horizontal y en vertical, se inclina 15°, se acerca o aleja entre 0,7 y 1,4&nbsp;veces y se voltea al azar en horizontal y en vertical. La idea es que el modelo aprenda el animal y no la foto. Se entrenan con las primeras 19.700 imágenes de <code>X</code> y se validan con las 3.562 restantes.</p>
+
+<h2>4. Entrenamiento: pérdidas y tiempos</h2>
+<p class="intro">Entrené cada modelo con la configuración del cuaderno. La pérdida es <i>binary crossentropy</i>.</p>
+<table class="chica">
+<tr><th>Modelo</th><th class="n">Épocas</th><th class="n">Lote</th><th class="n">Pérdida inicial</th><th class="n">Pérdida final</th><th class="n">Exactitud entren.</th><th class="n">Pérdida val.</th><th class="n">Exactitud val.</th><th class="n">Mejor val.</th><th class="n">Tiempo total (s)</th><th class="n">s por época</th></tr>
+<tr><td>modelo_denso</td><td class="n">5</td><td class="n">32</td><td class="n">0,8951</td><td class="n">0,6504</td><td class="n">0,6189</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">59,1</td><td class="n">11,83</td></tr>
+<tr><td>modelo_cnn</td><td class="n">5</td><td class="n">32</td><td class="n">0,5906</td><td class="n">0,1859</td><td class="n">0,9238</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">75,5</td><td class="n">15,11</td></tr>
+<tr><td>modeloDenso</td><td class="n">10</td><td class="n">32</td><td class="n">0,7090</td><td class="n">0,6594</td><td class="n">0,6049</td><td class="n">0,6556</td><td class="n">0,6129</td><td class="n">0,6129</td><td class="n">55,4</td><td class="n">5,54</td></tr>
+<tr><td>modeloCNN</td><td class="n">20</td><td class="n">128</td><td class="n">0,6632</td><td class="n">0,0190</td><td class="n">0,9943</td><td class="n">0,7328</td><td class="n">0,8496</td><td class="n">0,8496</td><td class="n">236,2</td><td class="n">11,81</td></tr>
+<tr class="destacado"><td>modeloCNN2</td><td class="n">20</td><td class="n">128</td><td class="n">0,6860</td><td class="n">0,1044</td><td class="n">0,9614</td><td class="n">0,4084</td><td class="n">0,8619</td><td class="n">0,8691</td><td class="n">200,6</td><td class="n">10,03</td></tr>
+<tr><td>modeloDenso_AD</td><td class="n">50</td><td class="n">32</td><td class="n">0,7369</td><td class="n">0,6896</td><td class="n">0,5159</td><td class="n">0,6902</td><td class="n">0,5239</td><td class="n">0,5598</td><td class="n">803,9</td><td class="n">16,08</td></tr>
+<tr><td>modeloCNN_AD</td><td class="n">50</td><td class="n">32</td><td class="n">0,6781</td><td class="n">0,4073</td><td class="n">0,8126</td><td class="n">0,3233</td><td class="n">0,8551</td><td class="n">0,8563</td><td class="n">877,1</td><td class="n">17,54</td></tr>
+<tr><td>modeloCNN2_AD</td><td class="n">50</td><td class="n">32</td><td class="n">0,6801</td><td class="n">0,4520</td><td class="n">0,7886</td><td class="n">0,4262</td><td class="n">0,8097</td><td class="n">0,8327</td><td class="n">905,4</td><td class="n">18,11</td></tr>
 </table>
-<p class="small">Los dos modelos a color se entrenan sin validación, así que su exactitud es sobre las mismas imágenes con las que aprendieron. Los modelos en gris usan el 15 % final de los datos para validar, y los _AD usan las últimas 3.562 imágenes. El entrenamiento completo de los 8 modelos tardó unos 46 minutos.</p>
+<p class="tcap">Los modelos a color no tienen validación: su exactitud es sobre las mismas imágenes con las que aprendieron. Los modelos en gris sin aumento validan con el último 15&nbsp;% de <code>X</code> (<code>validation_split=0.15</code>); los <i>_AD</i>, con las últimas 3.562 imágenes.</p>
 
-<figure><img src="../resultados/curvas_perdida.png">
-<figcaption><b>Pérdida por época.</b> Solo bajan <i>modelo_denso</i>, <i>modelo_cnn</i>, <i>modeloDenso</i> y <i>modeloDenso_AD</i>. Las cuatro CNN en escala de grises se quedan en 0,6931 y 0,6934 de principio a fin: la escala del eje muestra que se mueven menos de 0,0003.</figcaption></figure>
+<figure>
+<img src="img/curvas_perdida.jpg" alt="Pérdida por época de los 8 modelos">
+<figcaption><b>Figura 2.</b> En <i>modeloCNN</i> la pérdida de validación toca su mínimo (0,3644) en la época 7 y luego sube hasta 0,7328, mientras la de entrenamiento cae a 0,0190: el modelo empezó a memorizar. Con Dropout, <i>modeloCNN2</i> se mantiene entre 0,33 y 0,41 desde la época 8. En los dos <i>_AD</i> convolucionales la pérdida de entrenamiento sigue bajando en la época 50 y la de validación queda por debajo de ella.</figcaption>
+</figure>
 
-<figure><img src="../resultados/curvas_exactitud.png">
-<figcaption><b>Exactitud por época.</b> <i>modelo_cnn</i> llega al 93 % en entrenamiento. Las CNN en gris se quedan en 49 y 50 % en validación, que es lo mismo que adivinar.</figcaption></figure>
+<figure>
+<img src="img/curvas_exactitud.jpg" alt="Exactitud por época de los 8 modelos">
+<figcaption><b>Figura 3.</b> Las CNN en gris sin aumento suben a <span class="nw">96–99&nbsp;%</span> en entrenamiento, pero en validación se quedan entre 83 y 87&nbsp;% desde la época 9. Las redes densas en gris no pasan de 61,3&nbsp;% en validación en ninguna época.</figcaption>
+</figure>
 
-<h2>4. Comparación de los modelos</h2>
-<p>También medí el tiempo de clasificación de cada modelo. Antes de medir hice 5 llamadas de calentamiento y luego promedié 50 repeticiones, con una imagen y con un lote de 32.</p>
+<h3>Sobreajuste</h3>
+<p><i>modeloCNN</i> es el caso más claro: termina con 99,4&nbsp;% en entrenamiento y 85,0&nbsp;% en validación, una distancia de 14,5 puntos, y su pérdida de validación (0,7328) es la peor de las CNN. Acierta casi todo lo que ya vio y no mejora con lo nuevo. Además, cuando se equivoca lo hace con mucha confianza, y eso es lo que castiga la pérdida.</p>
+<div class="bloque">
+<p>Las dos herramientas del cuaderno contra esto funcionan:</p>
+<ul>
+<li>Dropout: <i>modeloCNN2</i> tiene la misma arquitectura más un Dropout de 0,5. La distancia baja a 10 puntos (96,1&nbsp;% contra 86,2&nbsp;%) y la pérdida de validación a 0,4084. Su mejor validación fue 86,9&nbsp;% en la época 17.</li>
+<li>Aumento de datos: en <i>modeloCNN_AD</i> la exactitud de entrenamiento (81,3&nbsp;%) queda por <i>debajo</i> de la de validación (85,5&nbsp;%), porque las imágenes giradas y volteadas son más difíciles que las originales. No hay sobreajuste y tiene la menor pérdida de validación de todos (0,3233). El costo es el tiempo: 50 épocas y 3,7&nbsp;veces el tiempo de <i>modeloCNN</i>.</li>
+</ul>
+</div>
+<p>El aumento de datos no le sirvió a la red densa: <i>modeloDenso_AD</i> se quedó en 52,4&nbsp;%, casi adivinando. Si a una red densa ya le cuesta reconocer un patrón que cambia de posición, mover y girar las imágenes se lo pone más difícil.</p>
+
+<h3>Tiempos de entrenamiento</h3>
+<p>Los 8 entrenamientos suman 3.213,2 s (53,6 minutos). Los tres <i>_AD</i> se llevan 2.586,4 s, el 80&nbsp;%, por sus 50 épocas con lotes de 32 y el aumento que se calcula en cada paso. La primera época siempre es más lenta: en <i>modeloCNN</i> tardó 54,89 s, y las 19 siguientes 9,54 s en promedio. En esa primera época TensorFlow prepara el cálculo para la GPU y copia los datos.</p>
+
+<figure>
+<img src="img/comparacion_modelos.jpg" alt="Comparación de los 8 modelos">
+<figcaption><b>Figura 4.</b> Los <i>_AD</i> tardan entre 804 y 905 s en entrenar, frente a 201–236 s de las CNN sin aumento, y ninguno supera a <i>modeloCNN2</i> en validación. Para clasificar una imagen, las CNN en gris tardan entre 11,25 y 13,05 ms y las redes densas entre 4,16 y 6,21 ms. Los dos modelos a color aparecen en 0 en validación porque no tienen.</figcaption>
+</figure>
+
+<h2>5. Tiempo de clasificación y tamaño</h2>
+<p>Medí cada modelo en la GPU con una imagen y con un lote de 32. Antes hice 5 llamadas de calentamiento y luego promedié 50 repeticiones. El tamaño es el de los pesos en float32 (4 bytes por parámetro).</p>
 <table>
 <tr><th>Modelo</th><th class="n">Parámetros</th><th class="n">Pesos (MB)</th><th class="n">1 imagen (ms)</th><th class="n">32 imágenes (ms)</th><th class="n">ms por imagen en lote</th></tr>
-<tr><td>modelo_denso</td><td class="n">3.840.257</td><td class="n">14,65</td><td class="n">4,21</td><td class="n">4,61</td><td class="n">0,14</td></tr>
-<tr><td>modelo_cnn</td><td class="n">4.353.217</td><td class="n">16,61</td><td class="n">8,47</td><td class="n">7,57</td><td class="n">0,24</td></tr>
-<tr><td>modeloDenso</td><td class="n">1.522.951</td><td class="n">5,81</td><td class="n">8,76</td><td class="n">11,85</td><td class="n">0,37</td></tr>
-<tr><td>modeloCNN</td><td class="n">1.372.873</td><td class="n">5,24</td><td class="n">18,46</td><td class="n">16,47</td><td class="n">0,51</td></tr>
-<tr><td>modeloCNN2</td><td class="n">1.372.873</td><td class="n">5,24</td><td class="n">10,32</td><td class="n">10,88</td><td class="n">0,34</td></tr>
-<tr><td>modeloDenso_AD</td><td class="n">1.522.951</td><td class="n">5,81</td><td class="n">4,29</td><td class="n">4,09</td><td class="n">0,13</td></tr>
-<tr><td>modeloCNN_AD</td><td class="n">1.372.873</td><td class="n">5,24</td><td class="n">9,40</td><td class="n">9,49</td><td class="n">0,30</td></tr>
-<tr><td>modeloCNN2_AD</td><td class="n">3.293.173</td><td class="n">12,56</td><td class="n">9,48</td><td class="n">11,73</td><td class="n">0,37</td></tr>
+<tr><td>modelo_denso</td><td class="n">3.840.257</td><td class="n">14,65</td><td class="n">4,16</td><td class="n">4,72</td><td class="n">0,147</td></tr>
+<tr><td>modelo_cnn</td><td class="n">4.353.217</td><td class="n">16,61</td><td class="n">6,70</td><td class="n">6,98</td><td class="n">0,218</td></tr>
+<tr><td>modeloDenso</td><td class="n">1.522.951</td><td class="n">5,81</td><td class="n">4,69</td><td class="n">5,54</td><td class="n">0,173</td></tr>
+<tr><td>modeloCNN</td><td class="n">1.372.873</td><td class="n">5,24</td><td class="n">11,25</td><td class="n">13,54</td><td class="n">0,423</td></tr>
+<tr class="destacado"><td>modeloCNN2</td><td class="n">1.372.873</td><td class="n">5,24</td><td class="n">13,05</td><td class="n">13,07</td><td class="n">0,408</td></tr>
+<tr><td>modeloDenso_AD</td><td class="n">1.522.951</td><td class="n">5,81</td><td class="n">6,21</td><td class="n">5,43</td><td class="n">0,170</td></tr>
+<tr><td>modeloCNN_AD</td><td class="n">1.372.873</td><td class="n">5,24</td><td class="n">12,36</td><td class="n">12,89</td><td class="n">0,403</td></tr>
+<tr><td>modeloCNN2_AD</td><td class="n">3.293.173</td><td class="n">12,56</td><td class="n">12,89</td><td class="n">13,87</td><td class="n">0,433</td></tr>
 </table>
-<p>Clasificar una imagen o 32 tarda casi lo mismo, entre 4 y 18 ms. Con modelos tan pequeños el costo está en mandar el trabajo a la GPU, no en el cálculo. Por eso conviene clasificar por lotes: en un lote de 32, cada imagen sale en menos de medio milisegundo.</p>
+<p>Una imagen o un lote de 32 tardan casi lo mismo. Con modelos tan pequeños pesa más el costo fijo de lanzar el cálculo que el cálculo. En lote, cada imagen sale en menos de medio milisegundo (0,408 ms en <i>modeloCNN2</i>).</p>
+<p>Tener menos parámetros no hace más rápido al modelo. <i>modeloCNN</i> tiene 1,37 millones de parámetros y <i>modelo_denso</i> 3,84 millones, pero la CNN tarda 11,25 ms y la densa 4,16 ms. Cada filtro de una convolución se aplica en todas las posiciones de la imagen: pocos pesos, muchas operaciones.</p>
+<p>Dropout no agrega costo al clasificar; la diferencia con una imagen (11,25 contra 13,05 ms) es ruido de la medición. <i>modeloCNN</i> y <i>modeloCNN2</i> pesan lo mismo, 5,24 MB, y en lote tardan 13,54 y 13,07 ms.</p>
 
-<figure><img src="../resultados/comparacion_modelos.png">
-<figcaption><b>Comparación de los 8 modelos.</b> Las barras en 0 del panel de validación son los modelos a color, que no tienen validación. Los modelos con aumento de datos tardan unas 7 veces más en entrenar (50 épocas contra 10 o 20) y no mejoran.</figcaption></figure>
-
-<h3>Por qué las CNN en escala de grises no aprenden</h3>
-<p>En la celda de preparación en escala de grises, el cuaderno vuelve a dividir entre 255 imágenes que ya estaban divididas entre 255 en un paso anterior. Medí el rango de los píxeles que reciben los modelos en gris: van de 0 a 0,0039, cuando deberían ir de 0 a 1. Con valores tan pequeños, la imagen casi no influye en la respuesta, así que las CNN terminan dando siempre el mismo número. Las redes densas en gris sí lograron un 60 y 62 %. La CNN a color, que recibe las imágenes bien escaladas, llegó al 93 % en entrenamiento. Siguiendo la indicación de la actividad, no corregí el código. Lo dejo anotado porque explica los resultados de la prueba.</p>
-
-<figure><img src="../resultados/lo_que_ve_el_modelo.png" style="width:85%">
-<figcaption><b>Lo que recibe el modelo.</b> A la izquierda, la foto original. En el centro, la imagen después de las dos preparaciones, con el contraste ajustado para que se vea. A la derecha, la misma imagen en su escala real de 0 a 1: queda completamente negra.</figcaption></figure>
-
-<h2>5. Guardado y carga del modelo</h2>
-<p>Guardé <i>modeloCNN_AD</i> en formato <code>.h5</code>, igual que la celda del profesor, y también en el formato nuevo <code>.keras</code>. No instalé <i>tensorflowjs</i> porque al instalarlo cambia la versión de TensorFlow y eso habría dañado las mediciones. Luego cargué el modelo desde el archivo y comparé sus respuestas con las del modelo original sobre las 3.562 imágenes de validación.</p>
+<h2>6. Elección del mejor modelo</h2>
+<p>Decidí el criterio antes de ver las 100 fotos, para que la prueba final no influyera en la elección. Solo compiten los 6 modelos con validación; los dos a color se entrenaron sin ella.</p>
+<p>Los modelos no se validaron con las mismas imágenes: los tres sin aumento usan el último 15&nbsp;% de <code>X</code> y los <i>_AD</i> usan <code>X[19700:]</code>. Para compararlos en igualdad de condiciones evalué los 6 con <code>X[19773:]</code>: 3.489 imágenes que están en las dos validaciones y que ningún modelo vio al entrenar. Gana la mayor exactitud ahí; si hay empate, la menor pérdida.</p>
 <table>
-<tr><th>Medida</th><th>.h5</th><th>.keras</th></tr>
-<tr><td>Tamaño del archivo</td><td>15,76 MB</td><td>15,75 MB</td></tr>
-<tr><td>Tiempo de carga</td><td>0,181 s</td><td>0,362 s</td></tr>
-<tr><td>¿Responde igual que el original?</td><td>Sí</td><td>Sí</td></tr>
+<tr><th>Modelo</th><th>Entrada</th><th class="n">Exactitud val. común</th><th class="n">Pérdida val. común</th><th class="n">Exactitud val. final (Keras)</th></tr>
+<tr class="destacado"><td>modeloCNN2</td><td>Gris</td><td class="n">0,8619</td><td class="n">0,4085</td><td class="n">0,8619</td></tr>
+<tr><td>modeloCNN_AD</td><td>Gris + aumento</td><td class="n">0,8558</td><td class="n">0,3227</td><td class="n">0,8551</td></tr>
+<tr><td>modeloCNN</td><td>Gris</td><td class="n">0,8495</td><td class="n">0,7331</td><td class="n">0,8496</td></tr>
+<tr><td>modeloCNN2_AD</td><td>Gris + aumento</td><td class="n">0,8108</td><td class="n">0,4260</td><td class="n">0,8097</td></tr>
+<tr><td>modeloDenso</td><td>Gris</td><td class="n">0,6128</td><td class="n">0,6556</td><td class="n">0,6129</td></tr>
+<tr><td>modeloDenso_AD</td><td>Gris + aumento</td><td class="n">0,5257</td><td class="n">0,6901</td><td class="n">0,5239</td></tr>
 </table>
-<p>El archivo pesa 15,8 MB aunque los pesos del modelo ocupan 5,24 MB. Esto pasa porque el archivo también guarda el estado del optimizador Adam, que lleva dos valores extra por cada parámetro. Cargar el modelo sumó apenas 0,5 MB de RAM y 5,2 MB de memoria de GPU. El modelo cargado dio 0,4921 de exactitud y 0,6932 de pérdida en validación, igual que al terminar de entrenar.</p>
+<p>Ganó <i>modeloCNN2</i> con 86,2&nbsp;%. La diferencia con <i>modeloCNN_AD</i> es pequeña (0,6 puntos, unas 21 imágenes de 3.489), y <i>modeloCNN_AD</i> tiene menor pérdida, o sea, cuando se equivoca lo hace con menos confianza. Me quedé con el criterio que fijé antes. Además, <i>modeloCNN2</i> entrena en 200,6 s y <i>modeloCNN_AD</i> en 877,1 s.</p>
 
-<h2>6. Prueba con las 100 imágenes</h2>
-<p>Cada foto pasó por la misma preparación que tuvieron las imágenes de entrenamiento: primero se lleva a 100 × 100 y se divide entre 255, y después se pasa a escala de grises y se vuelve a dividir entre 255. Así la prueba es justa con el modelo tal como quedó.</p>
-<table>
+<!-- ============ PARTE 2 ============ -->
+<h2 class="parte" style="margin-top:26px">PARTE 2 – La CNN en producción</h2>
+
+<h2>7. Guardar y cargar el modelo</h2>
+<p>Guardé <i>modeloCNN2</i> en los dos formatos de Keras: <code>.h5</code>, el que usa la clase, y <code>.keras</code>, el formato nativo de Keras 3. Junto a ellos dejé un archivo JSON con el nombre del modelo, su exactitud de validación y la preparación que espera cada foto. La celda original del profesor, que guarda <i>modeloCNN_AD</i>, la dejé igual.</p>
+<p>Luego cargué el modelo como si fuera otro programa que solo tiene el archivo, y comparé sus respuestas con las del modelo original en las imágenes de validación.</p>
+<table class="auto">
+<tr><th>Medida</th><th class="n">.h5</th><th class="n">.keras</th></tr>
+<tr><td>Tamaño del archivo</td><td class="n">15,76 MB</td><td class="n">15,76 MB</td></tr>
+<tr><td>Tiempo de carga</td><td class="n">0,169 s</td><td class="n">0,211 s</td></tr>
+<tr><td>¿Responde igual que el original?</td><td class="n">Sí</td><td class="n">Sí</td></tr>
+<tr><td>Memoria que sumó la carga</td><td class="n" colspan="2">0,25 MB de RAM y 5,24 MB de GPU</td></tr>
+<tr><td>Modelo cargado en la validación común</td><td class="n" colspan="2">exactitud 0,8619, pérdida 0,4085</td></tr>
+</table>
+<p>El modelo cargado da la misma exactitud y pérdida que antes de guardarlo. El archivo pesa 15,76 MB aunque los pesos ocupan 5,24 MB: el archivo también guarda el estado del optimizador Adam, que lleva dos valores extra por cada parámetro. Para producción eso sobra; la versión de TensorFlow.js solo lleva los pesos y pesa 5,24 MB.</p>
+
+<h2>8. Cómo funciona el despliegue</h2>
+<p>Llevé el modelo a producción por dos caminos. Los dos hacen la misma preparación que el entrenamiento corregido y usan los mismos pesos.</p>
+
+<div class="diagrama">
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect x="10" y="118" width="100" height="64" rx="4" fill="#fff" stroke="#333"/>
+  <text x="60" y="145" text-anchor="middle" font-weight="bold">Foto</text>
+  <text x="60" y="162" text-anchor="middle" font-size="10.5">JPG, PNG, WEBP</text>
+  <path d="M110,140 L150,140 L150,72 L172,72" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+  <path d="M110,160 L150,160 L150,226 L172,226" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+
+  <rect x="160" y="14" width="590" height="118" rx="5" fill="#f4f4f4" stroke="#aaa" stroke-dasharray="4 3"/>
+  <text x="172" y="32" font-weight="bold">1. API con FastAPI en Docker (servidor)</text>
+  <rect x="175" y="46" width="125" height="52" rx="4" fill="#fff" stroke="#333"/>
+  <text x="237" y="68" text-anchor="middle">POST /clasificar</text>
+  <text x="237" y="85" text-anchor="middle" font-size="10.5">la foto viaja por HTTP</text>
+  <rect x="322" y="46" width="200" height="52" rx="4" fill="#e6e6e6" stroke="#333"/>
+  <text x="422" y="66" text-anchor="middle" font-weight="bold">Preparación (Python)</text>
+  <text x="422" y="84" text-anchor="middle" font-size="10.5">gris → 100 × 100 → ÷ 255</text>
+  <rect x="544" y="46" width="90" height="52" rx="4" fill="#fff" stroke="#333"/>
+  <text x="589" y="68" text-anchor="middle">modeloCNN2</text>
+  <text x="589" y="85" text-anchor="middle" font-size="10.5">.keras</text>
+  <rect x="654" y="46" width="86" height="52" rx="4" fill="#fff" stroke="#333"/>
+  <text x="697" y="68" text-anchor="middle">JSON</text>
+  <text x="697" y="85" text-anchor="middle" font-size="10.5">clase y prob.</text>
+  <path d="M300,72 L320,72" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+  <path d="M522,72 L542,72" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+  <path d="M634,72 L652,72" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+  <text x="175" y="120" font-size="10.5" fill="#333">python:3.12-slim + tensorflow-cpu 2.20.0 · imagen de 2,13 GB · máx. 32 fotos y 10 MB por foto</text>
+
+  <rect x="160" y="168" width="590" height="118" rx="5" fill="#f4f4f4" stroke="#aaa" stroke-dasharray="4 3"/>
+  <text x="172" y="186" font-weight="bold">2. Página web con TensorFlow.js (navegador)</text>
+  <rect x="175" y="200" width="125" height="52" rx="4" fill="#fff" stroke="#333"/>
+  <text x="237" y="222" text-anchor="middle">Elegir fotos</text>
+  <text x="237" y="239" text-anchor="middle" font-size="10.5">no sale del equipo</text>
+  <rect x="322" y="200" width="200" height="52" rx="4" fill="#e6e6e6" stroke="#333"/>
+  <text x="422" y="220" text-anchor="middle" font-weight="bold">Preparación (JavaScript)</text>
+  <text x="422" y="238" text-anchor="middle" font-size="10.5">gris → 100 × 100 → ÷ 255</text>
+  <rect x="544" y="200" width="90" height="52" rx="4" fill="#fff" stroke="#333"/>
+  <text x="589" y="222" text-anchor="middle">modeloCNN2</text>
+  <text x="589" y="239" text-anchor="middle" font-size="10.5">model.json</text>
+  <rect x="654" y="200" width="86" height="52" rx="4" fill="#fff" stroke="#333"/>
+  <text x="697" y="222" text-anchor="middle">Tarjeta</text>
+  <text x="697" y="239" text-anchor="middle" font-size="10.5">en pantalla</text>
+  <path d="M300,226 L320,226" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+  <path d="M522,226 L542,226" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+  <path d="M634,226 L652,226" stroke="#333" stroke-width="1.3" marker-end="url(#f)"/>
+  <text x="175" y="274" font-size="10.5" fill="#333">Modelo convertido al formato de TF.js: model.json + pesos de 5,24 MB · la página la sirve la misma API</text>
+</svg>
+</div>
+<p class="tcap">Diagrama 1. La preparación (gris, 100 × 100, ÷ 255) es idéntica en los dos caminos; solo cambia dónde corre el modelo.</p>
+
+<h3>Camino 1: la API</h3>
+<p>El servicio está hecho con FastAPI y corre en un contenedor Docker solo con CPU. Al arrancar carga <code>mejor_modelo.keras</code> (0,138 s) y hace una clasificación de prueba, porque la primera llamada siempre es lenta. La ruta <code>POST /clasificar</code> recibe una o varias fotos (hasta 32 por petición y 10 MB por foto) y devuelve, para cada una, la clase, la probabilidad de perro, la confianza y los milisegundos de preparación y de modelo. Si un archivo no es una imagen, responde con un error claro en vez de fallar. También tiene <code>GET /salud</code> para saber si está vivo y la documentación automática en <code>/docs</code>.</p>
+
+<h3>Camino 2: la página web</h3>
+<figure class="flotante">
+<img src="img/pagina_web.jpg" alt="Página web del clasificador con ocho fotos clasificadas">
+<figcaption><b>Figura 5.</b> La página clasificó bien las 8 fotos de esta prueba. Los porcentajes son los que calcula el navegador. Las de menor confianza fueron <code>gato_029</code> (59&nbsp;%), <code>perro_033</code> (63&nbsp;%) y <code>gato_040</code> (64&nbsp;%); los perros en primer plano salen con <span class="nw">99–100&nbsp;%</span>.</figcaption>
+</figure>
+<p>La página clasifica en el navegador con TensorFlow.js. La foto no se envía a ningún servidor: se lee, se prepara y se clasifica en el equipo del usuario. Para eso convertí el modelo al formato de TF.js. En clase se usa <code>tensorflowjs_converter</code>, pero ese convertidor lee modelos de Keras 2 y TensorFlow 2.20 guarda en Keras 3. Armé la misma red capa por capa en Keras 2, le copié los pesos, comprobé que diera la misma salida y escribí el <code>model.json</code> y sus pesos.</p>
+
+<h3>La preparación es la misma en los dos</h3>
+<p>Es lo que más cuidé, porque la primera entrega mostró que un error ahí arruina el modelo sin dar ningún aviso. En los dos caminos cada foto se lee en RGB de 0 a 255, se pasa a gris con los mismos pesos que <code>tf.image.rgb_to_grayscale</code>, se reduce a 100 × 100 con interpolación bilineal y se divide entre 255 una sola vez. En JavaScript reproduje esos pasos con aritmética float32 para que den los mismos números que TensorFlow. Si la foto trae orientación EXIF (fotos de celular), primero se pone derecha.</p>
+
+<h2>9. Validación con las 100 fotos</h2>
+<p>Las 100 fotos no vienen del dataset: son 50 perros y 50 gatos de Wikimedia Commons, revisadas una por una para dejar solo fotos reales de un perro o un gato. Cada foto pasó por la misma preparación del entrenamiento corregido.</p>
+
+<table class="auto">
 <tr><th>Métrica</th><th class="n">Gato</th><th class="n">Perro</th></tr>
-<tr><td>Precisión</td><td class="n">0,50</td><td class="n">0,00</td></tr>
-<tr><td>Sensibilidad (recall)</td><td class="n">1,00</td><td class="n">0,00</td></tr>
-<tr><td>F1</td><td class="n">0,67</td><td class="n">0,00</td></tr>
-<tr><td>Imágenes</td><td class="n">50</td><td class="n">50</td></tr>
-<tr><td><b>Exactitud total</b></td><td class="n" colspan="2"><b>0,50 (50 de 100)</b></td></tr>
+<tr><td>Precisión</td><td class="n">0,9024</td><td class="n">0,7797</td></tr>
+<tr><td>Sensibilidad (recall)</td><td class="n">0,7400</td><td class="n">0,9200</td></tr>
+<tr><td>F1</td><td class="n">0,8132</td><td class="n">0,8440</td></tr>
+<tr><td>Fotos</td><td class="n">50</td><td class="n">50</td></tr>
+<tr class="destacado"><td>Exactitud</td><td class="n" colspan="2">0,83 (83 de 100)</td></tr>
 </table>
-<p>El modelo respondió "gato" en las 100 fotos. Además, a todas les dio exactamente la misma probabilidad de ser perro: 0,4983. Como queda justo debajo del umbral de 0,5, todas salen como gato. Acertó los 50 gatos porque siempre dice gato, no porque los reconozca. Falló los 50 perros.</p>
+<p>El modelo acertó 46 perros y 37 gatos. Se equivocó en 13 gatos que llamó perro y en 4 perros que llamó gato. Dijo "perro" 59&nbsp;veces: tiene un sesgo hacia perro. Por eso, cuando dice "gato" casi siempre acierta (precisión de 90,2&nbsp;%), pero se le escapa uno de cada cuatro gatos (sensibilidad de 74&nbsp;%).</p>
 
-<figure><img src="../resultados/matriz_100_imagenes.png">
-<figcaption><b>Matriz de confusión con las 100 fotos.</b> Toda la respuesta cae en la columna "gato": 50 gatos bien clasificados y 50 perros clasificados como gato.</figcaption></figure>
+<figure style="width:70%; margin-left:auto; margin-right:auto">
+<img src="img/matriz_100_imagenes.jpg" alt="Matriz de confusión con las 100 fotos">
+<figcaption><b>Figura 6.</b> Casi todos los errores están en la fila de gatos: 13 gatos clasificados como perro contra solo 4 perros clasificados como gato.</figcaption>
+</figure>
 
-<figure><img src="../resultados/cuadricula_100.png">
-<figcaption><b>Predicción de cada foto.</b> En verde los aciertos y en rojo los errores. Entre paréntesis está la probabilidad de perro, que es 0,498 en todas.</figcaption></figure>
+<figure style="width:58%; margin-left:auto; margin-right:auto">
+<img src="img/confianza_100.jpg" alt="Histograma de la probabilidad de perro">
+<figcaption><b>Figura 7.</b> Los perros se amontonan cerca de 1: 38 de los 50 reciben más de 0,95 de probabilidad de perro. Los gatos se reparten por todo el rango, y 5 gatos mal clasificados reciben más de 0,9 de probabilidad de perro.</figcaption>
+</figure>
 
-<h2>7. Recursos: memoria, procesamiento y latencias</h2>
-<p>Clasifiqué las 100 fotos de dos formas. La primera fue una por una, como lo haría una aplicación que recibe una foto a la vez. La segunda fue las 100 de una sola vez. Hice la prueba en GPU y repetí todo en CPU. Antes de medir hice 5 clasificaciones de calentamiento.</p>
+<figure>
+<img src="img/errores_100.jpg" alt="Las 17 fotos mal clasificadas con su clase real, la predicha y la probabilidad de perro">
+<figcaption><b>Figura 8.</b> Los 17 errores. 13 son gatos que el modelo llamó perro, 4 de ellos con más de 0,95 (<code>gato_043</code> con 0,991, <code>gato_034</code> y <code>gato_038</code> con 0,986, <code>gato_032</code> con 0,961). Entre los gatos fallados están los dos gatos esfinge sin pelo, <code>gato_017</code> (0,622) y <code>gato_044</code> (0,544). Los otros 4 son perros que llamó gato; el peor es <code>perro_007</code>, un perro pequeño en el agua, con 0,061.</figcaption>
+</figure>
+
+<p>Mirando las fotos, el patrón de los errores parece ser el encuadre más que el animal: 8 de los 13 gatos fallados están de cuerpo entero al aire libre, una escena que se parece más a una foto típica de perro, mientras que la mayoría de los gatos bien clasificados son primeros planos de la cara. Además, en gris el modelo no ve el color del pelaje, y un gato sin pelo o un perro de orejas paradas lo confunden.</p>
+
+<h3>Los 8 modelos con las mismas 100 fotos</h3>
+<p>Para comparar, clasifiqué las 100 fotos con los 8 modelos. La elección ya estaba hecha, así que esta tabla no la cambia.</p>
 <table>
-<tr><th>Medida</th><th class="n">GPU</th><th class="n">CPU</th></tr>
-<tr><td>Preparar una foto (leer, redimensionar, pasar a gris)</td><td class="n">12,62 ms</td><td class="n">7,92 ms</td></tr>
-<tr><td>Modelo, una foto: promedio</td><td class="n">10,65 ms</td><td class="n">11,80 ms</td></tr>
-<tr><td>Modelo, una foto: mediana</td><td class="n">9,89 ms</td><td class="n">11,44 ms</td></tr>
-<tr><td>Modelo, una foto: percentil 95</td><td class="n">14,12 ms</td><td class="n">13,96 ms</td></tr>
-<tr><td>Modelo, una foto: máximo</td><td class="n">22,08 ms</td><td class="n">20,35 ms</td></tr>
-<tr><td>Total por foto (preparar + modelo)</td><td class="n">23,27 ms</td><td class="n">19,72 ms</td></tr>
-<tr><td>100 fotos una por una</td><td class="n">2,34 s (43 fotos/s)</td><td class="n">1,98 s (50 fotos/s)</td></tr>
-<tr><td>100 fotos en un solo lote</td><td class="n">134 ms (746 fotos/s)</td><td class="n">189 ms (530 fotos/s)</td></tr>
-<tr><td>Uso de CPU del proceso durante la prueba</td><td class="n">5,0 %</td><td class="n">7,9 %</td></tr>
-<tr><td>Memoria de GPU (pico)</td><td class="n">307 MB</td><td class="n"></td></tr>
+<tr><th>Modelo</th><th>Entrada</th><th class="n">Exactitud val.</th><th class="n">Exactitud 100 fotos</th><th class="n">Precisión perro</th><th class="n">Sensibilidad perro</th><th class="n">F1 perro</th><th class="n">Dijo "perro"</th></tr>
+<tr><td>modelo_denso</td><td>Color</td><td class="n">–</td><td class="n">0,66</td><td class="n">0,7353</td><td class="n">0,50</td><td class="n">0,5952</td><td class="n">34</td></tr>
+<tr><td>modelo_cnn</td><td>Color</td><td class="n">–</td><td class="n">0,73</td><td class="n">0,6620</td><td class="n">0,94</td><td class="n">0,7769</td><td class="n">71</td></tr>
+<tr><td>modeloDenso</td><td>Gris</td><td class="n">0,6129</td><td class="n">0,62</td><td class="n">0,5857</td><td class="n">0,82</td><td class="n">0,6833</td><td class="n">70</td></tr>
+<tr><td>modeloCNN</td><td>Gris</td><td class="n">0,8496</td><td class="n">0,77</td><td class="n">0,7368</td><td class="n">0,84</td><td class="n">0,7850</td><td class="n">57</td></tr>
+<tr class="destacado"><td>modeloCNN2 (elegido)</td><td>Gris</td><td class="n">0,8619</td><td class="n">0,83</td><td class="n">0,7797</td><td class="n">0,92</td><td class="n">0,8440</td><td class="n">59</td></tr>
+<tr><td>modeloDenso_AD</td><td>Gris + aumento</td><td class="n">0,5239</td><td class="n">0,55</td><td class="n">0,5263</td><td class="n">1,00</td><td class="n">0,6897</td><td class="n">95</td></tr>
+<tr><td>modeloCNN_AD</td><td>Gris + aumento</td><td class="n">0,8551</td><td class="n">0,72</td><td class="n">0,6719</td><td class="n">0,86</td><td class="n">0,7544</td><td class="n">64</td></tr>
+<tr><td>modeloCNN2_AD</td><td>Gris + aumento</td><td class="n">0,8097</td><td class="n">0,70</td><td class="n">0,6282</td><td class="n">0,98</td><td class="n">0,7656</td><td class="n">78</td></tr>
 </table>
+<p><i>modeloCNN2</i> también fue el mejor con las fotos nuevas, así que la elección por validación se sostuvo. Casi todos los modelos tienden a decir "perro": 7 de los 8 lo dicen más de 50&nbsp;veces y <i>modeloDenso_AD</i> lo dice 95&nbsp;veces. Los dos <i>_AD</i> convolucionales bajaron mucho frente a su validación: <i>modeloCNN_AD</i> pasó de 85,5&nbsp;% a 72&nbsp;%. Una posible causa es el volteo vertical del aumento, que entrena al modelo con animales de cabeza que no aparecen en fotos reales. Con 100 fotos cada foto vale un punto, así que diferencias de 2 o 3 puntos entre modelos no son concluyentes.</p>
 
-<p>Una foto suelta tarda unos 20 y 23 ms en total, y casi la mitad de ese tiempo es preparar la imagen, no clasificarla. Con una sola foto la GPU no ayuda: la CPU resultó incluso un poco más rápida, porque enviar una imagen tan pequeña a la GPU cuesta más que el cálculo. La GPU sí gana cuando se le da trabajo grande: con el lote de 100 fue 1,4 veces más rápida que la CPU.</p>
-<p>El modelo es liviano. El archivo pesa 15,8 MB y cargarlo sumó apenas 0,5 MB de RAM y 5,2 MB de GPU. El proceso completo ocupaba unos 6,6 y 6,7 GB de RAM, pero casi todo eso son los datos de entrenamiento que el cuaderno guarda en memoria (las 23.262 imágenes, más de 900 MB por copia), no el modelo. El pico de 307 MB de GPU incluye todo lo que el proceso tenía cargado en la GPU en ese momento, también los otros 7 modelos.</p>
-<p>Clasificar las 100 fotos usó muy poco procesador: entre 5 y 8 % del proceso sobre 16 núcleos.</p>
+<h3>El cuaderno, la API y el navegador dan lo mismo</h3>
+<p>Comparé las respuestas de la API y de la página con las del cuaderno, foto por foto.</p>
+<table>
+<tr><th>Medida</th><th class="n">Cuaderno</th><th class="n">API (Docker)</th><th class="n">Navegador (TF.js)</th></tr>
+<tr><td>Exactitud</td><td class="n">0,83</td><td class="n">0,83</td><td class="n">0,83</td></tr>
+<tr><td>Perros bien / gatos bien / gatos mal / perros mal</td><td class="n">46 / 37 / 13 / 4</td><td class="n">46 / 37 / 13 / 4</td><td class="n">46 / 37 / 13 / 4</td></tr>
+<tr><td>Fotos con la misma clase que el cuaderno</td><td class="n">–</td><td class="n">100 de 100</td><td class="n">100 de 100</td></tr>
+<tr><td>Diferencia máxima de probabilidad con el cuaderno</td><td class="n">–</td><td class="n">0,000004</td><td class="n">0,0331</td></tr>
+</table>
+<p>La API coincide con el cuaderno hasta el sexto decimal. El navegador da la misma clase en las 100 fotos, pero las probabilidades se mueven un poco: 0,0039 en promedio frente a la API y como máximo 0,0331 frente al cuaderno. Busqué la causa y está en cómo se decodifica el JPEG, no en el modelo ni en la preparación. TensorFlow decodifica por defecto con un método rápido de la DCT (<code>INTEGER_FAST</code>), el mismo que se usó con el dataset de entrenamiento; el navegador usa el método preciso. Lo comprobé con <code>gato_047</code>: en Python con el método por defecto da 0,28328; con el método preciso (<code>INTEGER_ACCURATE</code>) da 0,31633, igual que TF.js. En la API dejé el método por defecto porque es el que vio el modelo al entrenar.</p>
 
-<figure><img src="../resultados/latencia_por_imagen.png" style="width:80%">
-<figcaption><b>Latencia del modelo por foto.</b> La mayoría de las fotos tardan entre 9 y 14 ms en GPU y en CPU. Los pocos casos lentos (20 a 22 ms) son pausas puntuales del sistema.</figcaption></figure>
+<h2>10. Recursos y latencias</h2>
+<p>Medí los recursos en cuatro escenarios. En el cuaderno clasifiqué las 100 fotos una por una (separando preparación y modelo) y luego las 100 en un solo lote, en GPU y en CPU, con 5 clasificaciones de calentamiento antes. La API la medí con peticiones de una foto y de 25 fotos. En el navegador (Chrome, TF.js con WebGL) clasifiqué las 100 fotos una por una.</p>
+<table class="chica">
+<tr><th>Medida</th><th class="n">Cuaderno GPU</th><th class="n">Cuaderno CPU</th><th class="n">API en Docker (CPU)</th><th class="n">Navegador (TF.js)</th></tr>
+<tr><td>Carga del modelo (s)</td><td class="n" colspan="2">0,17 (.h5)</td><td class="n">0,14</td><td class="n">0,80</td></tr>
+<tr><td>Preparar una foto (ms)</td><td class="n">10,7</td><td class="n">8,0</td><td class="n">7,9</td><td class="n">4,5</td></tr>
+<tr><td>Modelo, una foto: promedio (ms)</td><td class="n">11,6</td><td class="n">11,3</td><td class="n">14,0</td><td class="n">19,9</td></tr>
+<tr><td>Modelo, una foto: p95 (ms)</td><td class="n">14,6</td><td class="n">14,5</td><td class="n">–</td><td class="n">22,2</td></tr>
+<tr><td>Total por foto: promedio (ms)</td><td class="n">22,3</td><td class="n">19,3</td><td class="n">55,5 (petición completa)</td><td class="n">24,4</td></tr>
+<tr><td>Total por foto: p95 (ms)</td><td class="n">27,6</td><td class="n">23,9</td><td class="n">87,6</td><td class="n">27,0</td></tr>
+<tr><td>Fotos/s, una por una</td><td class="n">44,7</td><td class="n">51,6</td><td class="n">–</td><td class="n">24,7</td></tr>
+<tr><td>Por lotes</td><td class="n">100 en 84,2 ms<br>(1.188 fotos/s)</td><td class="n">100 en 232,3 ms<br>(430 fotos/s)</td><td class="n">25 en 182,5 ms<br>(137,0 fotos/s)</td><td class="n">–</td></tr>
+<tr><td>RAM</td><td class="n">4.148 MB*</td><td class="n">4.173 MB*</td><td class="n">234 MB en reposo<br>847 MB de pico**</td><td class="n">5,24 MB de TF.js</td></tr>
+<tr><td>Memoria de GPU (pico)</td><td class="n">322 MB</td><td class="n">–</td><td class="n">no usa GPU</td><td class="n">–</td></tr>
+<tr><td>CPU del proceso (de 8 hilos)</td><td class="n">10,4&nbsp;%</td><td class="n">16,7&nbsp;%</td><td class="n">–</td><td class="n">–</td></tr>
+<tr><td>Tamaño</td><td class="n" colspan="2">modelo de 15,76 MB</td><td class="n">imagen Docker de 2,13 GB</td><td class="n">modelo de 5,24 MB</td></tr>
+</table>
+<p class="tcap">* RAM de todo el proceso del cuaderno, que tiene en memoria el dataset completo (solo <code>X</code> ocupa unos 887 MB) y los 8 modelos; cargar el modelo elegido sumó 0,25 MB. ** Con 4 peticiones simultáneas de 25 fotos cada una. En el navegador, el total por foto incluye leer, preparar y clasificar, y las fotos/s son el ritmo de la validación completa.</p>
 
-<p>La celda del profesor que compara CPU y GPU con matrices de 12.000 × 12.000 dio 16,19 s en CPU y 15,16 s en GPU, es decir, casi lo mismo. El tiempo de la GPU incluye su arranque y la copia del resultado (576 MB) de vuelta a la memoria normal, porque la celda no hace una llamada de calentamiento antes de medir. Por eso no refleja la velocidad real de la GPU.</p>
+<figure style="width:76%; margin-left:auto; margin-right:auto">
+<img src="img/latencia_por_imagen.jpg" alt="Histograma de latencia del modelo por foto">
+<figcaption><b>Figura 9.</b> Con una foto a la vez, la CPU es más pareja (casi todo entre 10 y 12 ms) y la GPU se reparte entre 9 y 14 ms; ninguna es claramente más rápida. Los pocos casos de 15 a 19 ms son pausas puntuales del sistema.</figcaption>
+</figure>
 
-<h2>8. Conclusiones</h2>
-<p>El modelo que guarda el cuaderno, <i>modeloCNN_AD</i>, se guarda y se carga sin problemas. Responde igual después de cargarlo, pesa 15,8 MB, carga en menos de medio segundo y clasifica una foto en unos 10 ms. Como pieza de software funciona y gasta pocos recursos.</p>
-<p>Como clasificador no sirve en su estado actual. Con las 100 fotos nuevas acertó el 50 %, lo mismo que lanzar una moneda, porque responde "gato" con la misma probabilidad (0,4983) para cualquier foto. Esto no viene de las fotos nuevas: en validación ya tenía 49 % y su pérdida nunca bajó de 0,6932. La causa está en la doble división entre 255. Las imágenes llegan a las CNN en escala de grises con valores entre 0 y 0,004, y con eso no logran aprender nada.</p>
-<p>Entre los 8 modelos, el que mejor aprendió fue <i>modelo_cnn</i>, la CNN a color, con 93 % en entrenamiento. Pero no tiene validación, así que no se sabe cuánto de eso es memoria. Entre los que sí tienen validación, el mejor fue <i>modeloDenso</i>, con 62 %. El aumento de datos multiplicó el tiempo de entrenamiento por 7 y no mejoró ningún modelo.</p>
-<p>En cuanto a recursos, con modelos de este tamaño conviene clasificar por lotes. Una foto suelta se demora lo mismo en CPU que en GPU, mientras que en lotes la GPU procesa unas 750 fotos por segundo.</p>
+<p>Para una foto, la GPU no ayuda. En el cuaderno la CPU fue un poco más rápida por foto (19,3 contra 22,3 ms), porque preparar la foto tardó más (10,7 contra 8,0 ms) y el modelo tardó casi lo mismo (11,6 contra 11,3 ms): con una imagen de 100 × 100 hay tan poco cálculo que la GPU no alcanza a sacar ventaja. Con el lote de 100 la GPU sí gana: 1.188 fotos/s contra 430, 2,8&nbsp;veces más.</p>
+<p>En la API, el modelo y la preparación son la parte pequeña de la petición. El modelo tarda 14,0 ms y la preparación 7,9 ms, pero la petición completa tarda 55,5 ms. El resto es recibir el archivo por HTTP y armar la respuesta. Con 25 fotos por petición el costo baja a 7,3 ms por foto (137,0 fotos/s).</p>
+<p>La API ocupa 234 MB de RAM en reposo y 847 MB con 4 peticiones simultáneas de 25 fotos. Lo pesado es la imagen Docker, 2,13 GB, casi todo de TensorFlow.</p>
+<p>El navegador clasifica una foto en 24,4 ms sin enviarla a ningún lado, y el modelo ocupa 5,24 MB en memoria. Para un usuario que clasifica sus fotos es suficiente. Su punto débil es la carga inicial: 0,80 s, frente a 0,14 s de la API.</p>
 
-<h2 class="pb">9. Código</h2>
-<p>El cuaderno completo es <code>Prueba_Modelo_Perros_Gatos.ipynb</code>, y la versión ya ejecutada con todas sus salidas es <code>Prueba_Modelo_Perros_Gatos_ejecutado.ipynb</code>. Las celdas copiadas del profesor están marcadas con [Profesor]. Aquí van las partes que agregué para medir.</p>
+<h2>Conclusiones</h2>
+<ul>
+<li>El error de la primera entrega estaba en la preparación, no en las redes: con un solo cambio las CNN en gris pasaron de 49&nbsp;% a <span class="nw">81–86&nbsp;%</span> de validación.</li>
+<li>Con imágenes, las CNN superan a las redes densas aunque tengan menos parámetros, porque usan el mismo filtro en toda la imagen.</li>
+<li>Dropout redujo el sobreajuste sin costo extra; el aumento de datos también lo redujo, pero alargó mucho el entrenamiento y no mejoró con fotos nuevas.</li>
+<li><i>modeloCNN2</i> fue el mejor modelo: 86,2&nbsp;% en validación y 83&nbsp;% con las 100 fotos externas. Su punto débil son los gatos de cuerpo entero.</li>
+<li>El modelo se guardó, se cargó y se desplegó sin cambiar ninguna respuesta: la API y la página dieron la misma clase que el cuaderno en las 100 fotos.</li>
+<li>La GPU fue 6&nbsp;veces más rápida multiplicando matrices, pero para clasificar una sola foto no ayuda; solo gana por lotes.</li>
+</ul>
 
-<h3>Tiempo por época (no cambia el entrenamiento)</h3>
-<pre>class TiempoPorEpoca(tf.keras.callbacks.Callback):
-    def on_train_begin(self, logs=None):
-        self.tiempos = []
-    def on_epoch_begin(self, epoch, logs=None):
-        self._inicio = time.perf_counter()
-    def on_epoch_end(self, epoch, logs=None):
-        self.tiempos.append(time.perf_counter() - self._inicio)</pre>
+<div class="bloque">
+<h2>Bibliografía</h2>
+<ul class="small">
+<li>Bahit, E. (2012). <i>Curso Python para principiantes</i>. eugeniabahit.com.</li>
+<li>Gershenson, C. (2003). <i>Artificial Neural Networks for Beginners</i>. arXiv:cs/0308031.</li>
+<li>Provost, F. y Kohavi, R. (1998). Glossary of terms. <i>Machine Learning</i>, 30(2-3), 271–274.</li>
+<li>Raschka, S. (2014). <i>An overview of general performance metrics of binary classifier systems</i>. arXiv:1410.5330.</li>
+<li>Wu, J. (2017). <i>Introduction to Convolutional Neural Networks</i>. National Key Lab for Novel Software Technology, Nanjing University.</li>
+<li>TensorFlow. Documentación oficial de la API (<code>tf.image</code>, <code>tf.data</code>, <code>tf.io.decode_jpeg</code>). https://www.tensorflow.org/api_docs</li>
+<li>TensorFlow Datasets. <i>cats_vs_dogs</i>. https://www.tensorflow.org/datasets/catalog/cats_vs_dogs</li>
+<li>Keras. Documentación oficial de capas, guardado y carga de modelos. https://keras.io/api/</li>
+<li>TensorFlow.js. Documentación oficial y guía de conversión de modelos. https://www.tensorflow.org/js</li>
+<li>FastAPI. Documentación oficial. https://fastapi.tiangolo.com/</li>
+</ul>
+</div>
 
-<h3>Guardado, carga y comprobación</h3>
-<pre>modeloCNN_AD.save('perros-gatos-cnn-ad.h5')
-modeloCNN_AD.save('modelos/perros-gatos-cnn-ad.keras')
+<!-- ============ ANEXO ============ -->
+<h2>Anexo: fragmentos de código</h2>
 
-inicio = time.perf_counter()
-modelo_cargado = tf.keras.models.load_model('modelos/perros-gatos-cnn-ad.h5')
-tiempo_carga = time.perf_counter() - inicio
+<h3>La corrección en el cuaderno (sección 1.6)</h3>
+<pre>def preprocess(image, label):                      # función del profesor, sin cambios
+    image = tf.image.rgb_to_grayscale(image)
+    image = tf.image.resize(image, (IMG_SIZE, IMG_SIZE))
+    image = tf.cast(image, tf.float32) / 255.0
+    return image, label
 
-pred_original = modeloCNN_AD.predict(X_validacion, verbose=0)
-pred_h5 = modelo_cargado.predict(X_validacion, verbose=0)
-print(np.allclose(pred_original, pred_h5, atol=1e-6))</pre>
+train_ds_processed = (
+    train_ds   # [Corrección] antes: train_ds_norm, que ya venía dividido entre 255
+    .map(preprocess, num_parallel_calls=tf.data.AUTOTUNE)
+    .cache()
+    .prefetch(tf.data.AUTOTUNE)
+)</pre>
 
-<h3>Preparación de cada foto (igual que en entrenamiento)</h3>
-<pre>def preparar(ruta):
-    imagen = tf.io.decode_jpeg(tf.io.read_file(ruta), channels=3)
-    imagen, _ = preprocess_paso1(imagen, 0)   # 100x100 y /255
-    imagen, _ = preprocess(imagen, 0)         # gris, 100x100 y /255
-    return imagen</pre>
+<h3>Preparación de cada foto en producción (Python)</h3>
+<pre>def preparar_imagen(contenido):
+    """Convierte los bytes de una imagen en el tensor de 100x100x1 que espera el modelo."""
+    orientacion = _orientacion(contenido)       # valida la imagen y lee el EXIF
+    imagen = tf.io.decode_image(contenido, channels=3,
+                                expand_animations=False)   # RGB de 0 a 255
+    imagen = _enderezar(imagen, orientacion)
+    imagen = tf.image.rgb_to_grayscale(imagen)
+    imagen = tf.image.resize(imagen, (TAMANO, TAMANO))   # bilineal, float32 de 0 a 255
+    return imagen / 255.0                                # una sola división: 0 a 1</pre>
 
-<h3>Medición de latencia y recursos</h3>
-<pre>for r in rutas:
-    a = time.perf_counter(); x = tf.expand_dims(preparar(r), 0); _ = x.numpy(); b = time.perf_counter()
-    p = float(modelo(x, training=False).numpy()[0, 0]); c = time.perf_counter()
-    t_prep.append((b - a) * 1000); t_modelo.append((c - b) * 1000)
-    ram_pico = max(ram_pico, PROCESO.memory_info().rss / 1024**2)
-
-gpu_pico = tf.config.experimental.get_memory_info('GPU:0')['peak'] / 1024**2
-cpu_proceso = PROCESO.cpu_percent(interval=None) / psutil.cpu_count()
-
-lote = tf.stack([preparar(r) for r in rutas])
-inicio = time.perf_counter(); modelo.predict(lote, verbose=0); t_lote = time.perf_counter() - inicio</pre>
-
-<h3>Métricas con las 100 fotos</h3>
-<pre>predicciones = (probabilidades >= 0.5).astype(int)
-print(accuracy_score(etiquetas, predicciones))
-print(classification_report(etiquetas, predicciones, target_names=['gato', 'perro']))
-ConfusionMatrixDisplay.from_predictions(etiquetas, predicciones, display_labels=['gato', 'perro'])</pre>
-
-<p class="small">Fuentes de las imágenes: Wikimedia Commons. El autor y la licencia de cada foto están en <code>imagenes_prueba/fuentes.csv</code>; la mayoría son CC BY-SA 4.0 o 3.0.</p>
+<h3>La ruta de la API (resumida)</h3>
+<pre>@app.post("/clasificar")
+def clasificar(imagenes: List[UploadFile] = File(...)):
+    if len(imagenes) > MAX_IMAGENES:
+        raise HTTPException(400, f"Máximo {MAX_IMAGENES} imágenes por petición")
+    contenidos = [leer_y_validar(i) for i in imagenes]   # tipo, tamaño y vacía
+    try:
+        resultados = clasificador.clasificar(contenidos)
+    except ImagenInvalida as error:
+        raise HTTPException(400, f"{imagenes[error.indice].filename}: {error.motivo}")
+    return [{"archivo": i.filename, **r} for i, r in zip(imagenes, resultados)]</pre>
 
 </body>
 </html>

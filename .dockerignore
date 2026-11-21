@@ -1,4 +1,7 @@
-# Para la imagen de producción solo se necesitan produccion/ y el modelo .keras
 *
-!produccion/
-!modelos/perros-gatos-cnn-ad.keras
+!produccion/requirements.txt
+!produccion/api.py
+!produccion/clasificador.py
+!produccion/web/
+!modelos/mejor_modelo.keras
+!modelos/mejor_modelo.json

@@ -1,0 +1,9 @@
+{
+  "modelo": "modeloCNN2",
+  "entrada": "Gris 100x100x1",
+  "exactitud_val": 0.8618515133857727,
+  "perdida_val": 0.4085330069065094,
+  "imagenes_validacion": 3489,
+  "preparacion": "RGB uint8 -> escala de grises -> 100x100 bilineal -> dividir entre 255",
+  "tensorflow": "2.20.0"
+}
