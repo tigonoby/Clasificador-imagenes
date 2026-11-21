@@ -1,0 +1,47 @@
+{
+  "modelo": "modeloCNN2",
+  "imagen_docker": {
+    "base": "python:3.12-slim + tensorflow-cpu 2.20.0",
+    "tamano_gb": 2.13,
+    "ram_reposo_mb": 234,
+    "ram_pico_mb_4_peticiones_simultaneas_de_25_fotos": 847,
+    "carga_modelo_s": 0.138
+  },
+  "api_100_fotos": {
+    "exactitud": 0.83,
+    "precision_perro": 0.7797,
+    "sensibilidad_perro": 0.92,
+    "f1_perro": 0.844,
+    "matriz": {"vp": 46, "vn": 37, "fp": 13, "fn": 4},
+    "ms_peticion_una_foto_promedio": 55.5,
+    "ms_peticion_una_foto_p95": 87.6,
+    "ms_preparar_servidor": 7.86,
+    "ms_modelo_servidor": 13.97,
+    "ms_peticion_lote_25": 182.5,
+    "fotos_por_segundo_en_lotes_de_25": 137.0
+  },
+  "tfjs_100_fotos": {
+    "navegador": "Chrome 156 (motor WebGL, float32)",
+    "exactitud": 0.83,
+    "precision_perro": 0.7797,
+    "sensibilidad_perro": 0.92,
+    "f1_perro": 0.844,
+    "matriz": {"vp": 46, "vn": 37, "fp": 13, "fn": 4},
+    "carga_modelo_ms": 796,
+    "ms_preparar": 4.51,
+    "ms_modelo": 19.88,
+    "ms_modelo_p95": 22.2,
+    "ms_total": 24.39,
+    "ms_total_p95": 27.0,
+    "fotos_por_segundo": 24.7,
+    "memoria_tfjs_mb": 5.24,
+    "tamano_modelo_tfjs_mb": 5.24
+  },
+  "coincidencias": {
+    "misma_clase_tfjs_api_cuaderno": 100,
+    "dif_max_probabilidad_api_vs_cuaderno": 0.000004,
+    "dif_max_probabilidad_tfjs_vs_cuaderno": 0.0331,
+    "dif_promedio_probabilidad_tfjs_vs_api": 0.0039,
+    "causa_diferencia_tfjs": "TensorFlow decodifica JPEG con dct_method INTEGER_FAST por defecto (igual que el dataset de entrenamiento); el navegador usa el método preciso. Con dct_method INTEGER_ACCURATE en Python, gato_047: 0.31633, igual que TF.js (0.31633) frente a 0.28328 con el método por defecto."
+  }
+}

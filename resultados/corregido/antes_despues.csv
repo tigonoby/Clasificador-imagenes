@@ -1,0 +1,9 @@
+Modelo,Exactitud val. con error,Exactitud val. corregido,Pérdida final con error,Pérdida final corregido,Exactitud entren. con error,Exactitud entren. corregido
+modelo_denso,,,0.6453,0.6504,0.6272,0.6189
+modelo_cnn,,,0.1761,0.1859,0.9304,0.9238
+modeloDenso,0.6206,0.6129,0.6362,0.6594,0.6343,0.6049
+modeloCNN,0.4914,0.8496,0.6932,0.019,0.5029,0.9943
+modeloCNN2,0.4914,0.8619,0.6931,0.1044,0.5029,0.9614
+modeloDenso_AD,0.6005,0.5239,0.6687,0.6896,0.5848,0.5159
+modeloCNN_AD,0.4921,0.8551,0.6932,0.4073,0.5028,0.8126
+modeloCNN2_AD,0.4921,0.8097,0.6932,0.452,0.5014,0.7886

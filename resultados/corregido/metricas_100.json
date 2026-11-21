@@ -1,0 +1,11 @@
+{
+  "modelo": "modeloCNN2",
+  "exactitud": 0.83,
+  "precision_gato": 0.9024390243902439,
+  "precision_perro": 0.7796610169491526,
+  "sensibilidad_gato": 0.74,
+  "sensibilidad_perro": 0.92,
+  "f1_gato": 0.8131868131868132,
+  "f1_perro": 0.8440366972477065,
+  "predichos_perro": 59
+}

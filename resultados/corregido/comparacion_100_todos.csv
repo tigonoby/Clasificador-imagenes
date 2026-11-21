@@ -1,0 +1,9 @@
+Modelo,Entrada,Exactitud val. final,Exactitud 100 fotos,Precisión perro,Sensibilidad perro,F1 perro,Veces que dijo perro,Elegido
+modelo_denso,RGB 100x100x3,,0.66,0.7353,0.5,0.5952,34,False
+modelo_cnn,RGB 100x100x3,,0.73,0.662,0.94,0.7769,71,False
+modeloDenso,Gris 100x100x1,0.6129,0.62,0.5857,0.82,0.6833,70,False
+modeloCNN,Gris 100x100x1,0.8496,0.77,0.7368,0.84,0.785,57,False
+modeloCNN2,Gris 100x100x1,0.8619,0.83,0.7797,0.92,0.844,59,True
+modeloDenso_AD,Gris 100x100x1 + aumento,0.5239,0.55,0.5263,1.0,0.6897,95,False
+modeloCNN_AD,Gris 100x100x1 + aumento,0.8551,0.72,0.6719,0.86,0.7544,64,False
+modeloCNN2_AD,Gris 100x100x1 + aumento,0.8097,0.7,0.6282,0.98,0.7656,78,False

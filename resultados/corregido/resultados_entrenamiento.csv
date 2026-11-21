@@ -1,0 +1,9 @@
+Modelo,Entrada,Parámetros,Tamaño (MB),Épocas,Lote,Validación,Pérdida inicial,Pérdida final,Exactitud final (entren.),Pérdida val. final,Exactitud val. final,Mejor exactitud val.,Tiempo total (s),Segundos por época,Clasificar 1 imagen (ms),Clasificar 32 imágenes (ms)
+modelo_denso,RGB 100x100x3,3840257,14.65,5,32,Sin validación,0.8951,0.6504,0.6189,,,,59.1,11.83,4.16,4.72
+modelo_cnn,RGB 100x100x3,4353217,16.61,5,32,Sin validación,0.5906,0.1859,0.9238,,,,75.5,15.11,6.7,6.98
+modeloDenso,Gris 100x100x1,1522951,5.81,10,32,validation_split=0.15,0.709,0.6594,0.6049,0.6556,0.6129,0.6129,55.4,5.54,4.69,5.54
+modeloCNN,Gris 100x100x1,1372873,5.24,20,128,validation_split=0.15,0.6632,0.019,0.9943,0.7328,0.8496,0.8496,236.2,11.81,11.25,13.54
+modeloCNN2,Gris 100x100x1,1372873,5.24,20,128,validation_split=0.15,0.686,0.1044,0.9614,0.4084,0.8619,0.8691,200.6,10.03,13.05,13.07
+modeloDenso_AD,Gris 100x100x1 + aumento,1522951,5.81,50,32,19.700 / 3.562,0.7369,0.6896,0.5159,0.6902,0.5239,0.5598,803.9,16.08,6.21,5.43
+modeloCNN_AD,Gris 100x100x1 + aumento,1372873,5.24,50,32,19.700 / 3.562,0.6781,0.4073,0.8126,0.3233,0.8551,0.8563,877.1,17.54,12.36,12.89
+modeloCNN2_AD,Gris 100x100x1 + aumento,3293173,12.56,50,32,19.700 / 3.562,0.6801,0.452,0.7886,0.4262,0.8097,0.8327,905.4,18.11,12.89,13.87

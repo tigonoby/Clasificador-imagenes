@@ -1,0 +1,17 @@
+,/GPU:0,/CPU:0
+prep_ms_promedio,10.711,7.957
+modelo_ms_promedio,11.598,11.329
+modelo_ms_mediana,12.05,10.945
+modelo_ms_p95,14.587,14.486
+modelo_ms_max,18.342,19.121
+total_ms_promedio,22.309,19.286
+total_ms_p95,27.574,23.865
+uno_a_uno_100_s,2.239,1.937
+imagenes_por_segundo_uno_a_uno,44.654,51.625
+lote100_ms,84.174,232.34
+imagenes_por_segundo_lote,1188.012,430.405
+ram_inicio_mb,4148.25,4170.801
+ram_pico_mb,4148.289,4173.07
+gpu_pico_mb,322.432,
+cpu_proceso_pct,10.438,16.712
+cpu_sistema_pct,15.4,19.9

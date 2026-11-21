@@ -1,0 +1,9 @@
+{
+  "N": 12000,
+  "cpu_matmul_s": 22.15307879447937,
+  "gpu_matmul_s": NaN,
+  "gpu_nombre": "NVIDIA GeForce GTX 1650",
+  "N_caliente": 8000,
+  "cpu_caliente_s": 5.597774267196655,
+  "gpu_caliente_s": 0.9271454811096191
+}
